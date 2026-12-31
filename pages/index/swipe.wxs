@@ -4,8 +4,14 @@ var currentOpenRed = null;
 var currentOpenMaxW = 75;
 var gesture = null;
 
+// WXS 真机不支持全局 Date 构造器及其静态方法，必须通过官方 getDate() 获取毫秒时间戳
+function nowMs() {
+  return getDate().getTime();
+}
+
 function safeKey(id) {
-  var s = String(id);
+  // WXS 沙箱未暴露 String 构造函数，使用字符串拼接做类型转换
+  var s = '' + id;
   var allowed = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-';
   var out = '';
   for (var i = 0; i < s.length; i++) {
@@ -86,7 +92,8 @@ function isIgnoredTarget(target) {
   if (!target) return false;
   var data = target.dataset;
   if (!data && typeof target.getDataset === 'function') data = target.getDataset();
-  return Boolean(data && data.gestureIgnore);
+  // WXS 沙箱未暴露 Boolean 构造函数，使用 !! 做布尔转换
+  return !!(data && data.gestureIgnore);
 }
 
 function touchstart(event, ownerInstance) {
@@ -103,7 +110,7 @@ function touchstart(event, ownerInstance) {
   }
 
   var t = touches[0];
-  var now = Date.now();
+  var now = nowMs();
   var maxW = getMaxWidth(card);
   var isOpenRow = currentOpenId === id;
   var baseX = isOpenRow ? -maxW : 0;
@@ -136,7 +143,7 @@ function touchmove(event, ownerInstance) {
     g.horizontal = true;
   }
 
-  var now = Date.now();
+  var now = nowMs();
   var dt = now - g.lastT;
   if (dt > 0 && dt < 120) {
     var instVel = (t.clientX - g.lastX) / dt;
@@ -158,7 +165,7 @@ function touchend(event, ownerInstance) {
   gesture = null;
   if (!g || !g.horizontal) return;
 
-  var velocity = Date.now() - g.lastT > 100 ? 0 : g.vel;
+  var velocity = nowMs() - g.lastT > 100 ? 0 : g.vel;
   var shouldOpen = resolveSnapOpen(g.posX, velocity, g.maxW);
 
   if (shouldOpen) {

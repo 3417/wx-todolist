@@ -31,6 +31,8 @@ wxsFiles.forEach((file) => {
   }
   if (/\/[^/\n]+\/[gimsuy]*/.test(code)) errors.push(`WXS 不支持正则表达式字面量（微信编译会报 Unexpected token '/'）: ${file}`);
   if (/\bNumber\s*\(/.test(code)) errors.push(`WXS 不支持 Number() 函数调用，请改用 parseFloat/parseInt: ${file}`);
+  if (/\bDate\s*\.\s*now\b|\bnew\s+Date\b/.test(code)) errors.push(`WXS 真机不支持 Date.now()/new Date()，请改用 getDate().getTime(): ${file}`);
+  if (/\b(?:String|Boolean|Object|Array)\s*\(/.test(code)) errors.push(`WXS 沙箱未暴露 String()/Boolean()/Object()/Array() 构造函数调用，请改用 '' + x、!!x 或字面量: ${file}`);
 });
 
 jsFiles.forEach((file) => {

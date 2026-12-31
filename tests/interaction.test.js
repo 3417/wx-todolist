@@ -7,10 +7,12 @@ const pagePath = path.resolve(__dirname, '../pages/index/index.js');
 const storePath = path.resolve(__dirname, '../utils/store.js');
 const wxsPath = path.resolve(__dirname, '../pages/index/swipe.wxs');
 
-function loadWxsModule() {
+function loadWxsModule(customGetDate) {
   const mod = { exports: {} };
-  // eslint-disable-next-line no-new-func
-  new Function('module', 'exports', fs.readFileSync(wxsPath, 'utf8'))(mod, mod.exports);
+  const wxsGetDate = customGetDate || function (t) { return t === undefined ? new Date(Date.now()) : new Date(t); };
+  // 模拟微信 WXS 运行时：只注入官方 getDate 工厂函数，不提供全局 Date / String / Boolean / Object / Array 构造器
+  const fn = new Function('module', 'exports', 'getDate', '"use strict"; var Date = undefined, String = undefined, Boolean = undefined, Object = undefined, Array = undefined;\n' + fs.readFileSync(wxsPath, 'utf8'));
+  fn(mod, mod.exports, wxsGetDate);
   return mod.exports;
 }
 
