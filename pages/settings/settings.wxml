@@ -1,0 +1,150 @@
+<view class="container settings-page">
+  <view class="brand-block">
+    <view class="brand-icon">
+      <image src="/assets/icons/leaf.svg" mode="aspectFit" />
+    </view>
+    <view class="brand-name">有记可循</view>
+    <view class="brand-slogan">好记性，不如有记可循</view>
+  </view>
+
+  <view class="privacy-hero">
+    <view class="hero-top">
+      <view class="hero-shield">
+        <image src="/assets/icons/shield.svg" mode="aspectFit" />
+      </view>
+      <view class="hero-copy">
+        <view class="hero-title">你的数据，只属于这台手机</view>
+        <view class="hero-sub">没有账号体系，没有云端同步，也没有第三方窥探</view>
+      </view>
+    </view>
+    <view class="hero-stats">
+      <view class="stat-box">
+        <view class="stat-num">0</view>
+        <view class="stat-label">网络请求</view>
+      </view>
+      <view class="stat-box">
+        <view class="stat-num">0</view>
+        <view class="stat-label">广告与统计</view>
+      </view>
+      <view class="stat-box">
+        <view class="stat-num">100%</view>
+        <view class="stat-label">本机存储</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="section-header">
+    <text class="section-title">存储与备份</text>
+    <text class="section-sub">{{noteCount}} 条记录 · {{todoPending}} 项未完成待办</text>
+  </view>
+
+  <view class="card block-card">
+    <view class="storage-head">
+      <text class="storage-title">本机缓存占用</text>
+      <text class="storage-value">{{usedKB}} KB / 10 MB</text>
+    </view>
+    <view class="progress-track">
+      <view class="progress-bar" style="width: {{usagePercent}}%;"></view>
+    </view>
+    <view class="storage-hint">纯文字记录非常省空间，正常日常使用可记数万条。</view>
+
+    <view class="backup-buttons">
+      <view class="backup-btn pill-btn btn-soft" bindtap="openExportModal" hover-class="pill-btn-active">
+        <image src="/assets/icons/copy.svg" mode="aspectFit" />
+        <text>导出备份</text>
+      </view>
+      <view class="backup-btn pill-btn btn-soft" bindtap="openImportModal" hover-class="pill-btn-active">
+        <image src="/assets/icons/upload.svg" mode="aspectFit" />
+        <text>导入备份</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="section-header">
+    <text class="section-title">提醒权限</text>
+  </view>
+
+  <view class="card block-card no-pad-y">
+    <view class="setting-row">
+      <view class="setting-copy">
+        <view class="setting-title">系统日历写入权限</view>
+        <view class="setting-desc">用于把提醒写进手机自带日历</view>
+      </view>
+      <view class="setting-right" bindtap="openCalendarSetting">
+        <text class="setting-status">{{calendarAuthText}}</text>
+        <image class="icon-sm" src="/assets/icons/chevron.svg" mode="aspectFit" />
+      </view>
+    </view>
+    <view class="row-line"></view>
+    <view class="setting-row">
+      <view class="setting-copy">
+        <view class="setting-title">打开小程序时检查提醒</view>
+        <view class="setting-desc">到点前后 1 小时内的提醒会弹出提示</view>
+      </view>
+      <text class="enabled-pill">已启用</text>
+    </view>
+  </view>
+
+  <view class="section-header">
+    <text class="section-title">关于私密与本机存储</text>
+  </view>
+
+  <view class="card block-card faq-card">
+    <view wx:for="{{faqs}}" wx:key="q" class="faq-item" data-index="{{index}}" bindtap="toggleFaq">
+      <view class="faq-question">
+        <text>{{item.q}}</text>
+        <text class="faq-symbol">{{item.open ? '−' : '+'}}</text>
+      </view>
+      <view wx:if="{{item.open}}" class="faq-answer">{{item.a}}</view>
+    </view>
+    <view class="privacy-link" bindtap="openPrivacyModal">查看《隐私保护说明》</view>
+  </view>
+
+  <view class="clear-btn" bindtap="clearAllData">清空本机全部数据</view>
+  <view class="tab-spacer"></view>
+
+  <view wx:if="{{exportModal.visible}}" class="modal-mask" catchtouchmove="noop">
+    <view class="modal-card">
+      <view class="modal-title">导出纯本机备份</view>
+      <view class="modal-body">当前共 {{noteCount}} 条记录，完整备份约 {{exportModal.jsonSize}} KB。复制后不会上传到任何服务器。</view>
+      <view class="export-tip">推荐粘贴到手机「备忘录」或保存为本地 .json 文件。尽量避免发送到群聊，减少隐私外泄风险。</view>
+      <view class="modal-actions">
+        <view class="pill-btn btn-outline" bindtap="closeExportModal">取消</view>
+        <view class="pill-btn btn-primary" bindtap="copyJsonBackup">复制备份</view>
+      </view>
+      <view class="plain-export-btn" bindtap="copyPlainText">仅复制便于阅读的纯文本（不可用于导入）</view>
+    </view>
+  </view>
+
+  <view wx:if="{{importModal.visible}}" class="modal-mask" catchtouchmove="noop">
+    <view class="modal-card">
+      <view class="modal-title">从备份恢复</view>
+      <view class="modal-body">将之前复制保存的 JSON 备份内容完整粘贴到下方：</view>
+      <textarea class="import-textarea" value="{{importModal.text}}" bindinput="onImportText" maxlength="-1" placeholder='{"app":"yiyu-notes",...}' placeholder-class="placeholder" />
+      <view class="import-modes">
+        <view class="import-mode {{importModal.mode === 'merge' ? 'active' : ''}}" data-mode="merge" bindtap="setImportMode">合并（保留现有）</view>
+        <view class="import-mode {{importModal.mode === 'replace' ? 'active' : ''}}" data-mode="replace" bindtap="setImportMode">覆盖当前数据</view>
+      </view>
+      <view class="modal-actions">
+        <view class="pill-btn btn-outline" bindtap="closeImportModal">取消</view>
+        <view class="pill-btn btn-primary" bindtap="submitImport">确认导入</view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{privacyModal}}" class="modal-mask" catchtouchmove="noop">
+    <view class="modal-card privacy-modal">
+      <view class="modal-title">隐私保护说明</view>
+      <scroll-view scroll-y class="privacy-scroll">
+        <view class="privacy-para">1. 信息收集：本小程序不收集姓名、手机号、微信号、位置、通讯录或相册等个人信息，不要求微信登录或头像昵称授权。</view>
+        <view class="privacy-para">2. 信息存储：你主动输入的笔记、待办、日程和提醒设置，仅通过 wx.setStorageSync 保存在当前设备的微信本地缓存中。</view>
+        <view class="privacy-para">3. 信息使用与共享：所有内容仅用于向你本人展示和提醒。本小程序无后端服务器，不向任何第三方传输、共享或出售你的记录。</view>
+        <view class="privacy-para">4. 系统日历与剪贴板：仅在你主动点击相关按钮时，将提醒标题与时间写入手机系统日历，或将你主动导出的备份写入系统剪贴板。写入系统日历后，该事件受手机系统日历自身设置约束。</view>
+        <view class="privacy-para">5. 删除与控制：你可以随时在记录详情中删除单条记录，或在「我的」页一键清空全部本地数据。删除微信或清理小程序数据也会移除本机记录。</view>
+      </scroll-view>
+      <view class="modal-actions">
+        <view class="pill-btn btn-primary" bindtap="closePrivacyModal">我已了解</view>
+      </view>
+    </view>
+  </view>
+</view>

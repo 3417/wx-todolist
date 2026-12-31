@@ -1,0 +1,10 @@
+{
+  "name": "yiyu-notes",
+  "version": "1.0.0",
+  "private": true,
+  "description": "有记可循：原生微信小程序，纯本机存储的轻量记事与提醒工具",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "check": "node tests/static-check.js"
+  }
+}

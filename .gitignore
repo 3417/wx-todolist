@@ -1,0 +1,6 @@
+node_modules/
+project.private.config.json
+previews/wechat-preview-qr.png
+*.log
+.DS_Store
+Thumbs.db

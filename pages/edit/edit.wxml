@@ -1,0 +1,113 @@
+<view class="edit-page page-enter">
+  <view class="edit-body">
+    <view class="type-switch">
+      <view
+        wx:for="{{types}}"
+        wx:key="key"
+        class="type-option {{form.type === item.key ? 'active' : ''}}"
+        data-type="{{item.key}}"
+        bindtap="setType"
+      >{{item.label}}</view>
+    </view>
+
+    <view class="editor-card card">
+      <input class="title-input" value="{{form.title}}" data-field="title" bindinput="onFieldInput" placeholder="{{titlePlaceholder}}" placeholder-class="placeholder" maxlength="120" />
+      <view class="editor-line"></view>
+      <textarea class="content-input" value="{{form.content}}" data-field="content" bindinput="onFieldInput" placeholder="补充一些细节、地点或心情…" placeholder-class="placeholder" auto-height maxlength="5000" />
+    </view>
+
+    <view class="form-card card">
+      <view class="row-between">
+        <view class="row-label-group">
+          <view class="label-icon warm-icon">
+            <image src="/assets/icons/clock.svg" mode="aspectFit" />
+          </view>
+          <view>
+            <view class="card-label">时间提醒</view>
+            <view class="card-hint">到点在小程序打开时提醒</view>
+          </view>
+        </view>
+        <switch checked="{{hasReminder}}" color="#34C759" bindchange="onReminderChange" />
+      </view>
+
+      <view wx:if="{{hasReminder}}" class="remind-expand">
+        <view class="date-time-row">
+          <picker mode="date" value="{{remindDate}}" bindchange="onDateChange">
+            <view class="picker-box">
+              <view class="picker-caption">日期</view>
+              <view class="picker-value">{{remindDate}}</view>
+            </view>
+          </picker>
+          <picker mode="time" value="{{remindTime}}" bindchange="onTimeChange">
+            <view class="picker-box">
+              <view class="picker-caption">时间</view>
+              <view class="picker-value">{{remindTime}}</view>
+            </view>
+          </picker>
+        </view>
+
+        <view class="sub-label">提前多久提醒</view>
+        <view class="advance-grid">
+          <view
+            wx:for="{{advances}}"
+            wx:key="value"
+            class="advance-chip {{form.advanceMinutes === item.value ? 'active' : ''}}"
+            data-value="{{item.value}}"
+            bindtap="setAdvance"
+          >{{item.label}}</view>
+        </view>
+
+        <view class="calendar-tip">
+          <image src="/assets/icons/bell.svg" mode="aspectFit" />
+          <text>想让微信关闭后也收到通知？保存时选择「写日历并保存」。</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="form-card card">
+      <view class="sub-label first-label">给小事贴个标签</view>
+      <view class="tag-wrap">
+        <view
+          wx:for="{{tags}}"
+          wx:key="name"
+          class="tag-choice {{item.cls}} {{form.tag === item.name ? 'active' : ''}}"
+          data-tag="{{item.name}}"
+          bindtap="setTag"
+        >{{item.name}}</view>
+      </view>
+
+      <view class="sub-label tone-label">卡片底色</view>
+      <view class="tone-row">
+        <view wx:for="{{tones}}" wx:key="key" class="tone-item" data-tone="{{item.key}}" bindtap="setTone">
+          <view class="tone-dot tone-bg-{{item.key}} {{form.tone === item.key ? 'selected' : ''}}">
+            <image wx:if="{{form.tone === item.key}}" src="/assets/icons/leaf.svg" mode="aspectFit" />
+          </view>
+          <text class="tone-name">{{item.label}}</text>
+        </view>
+      </view>
+
+      <view class="divider"></view>
+      <view class="row-between">
+        <text class="pin-label">置顶在列表前面</text>
+        <switch checked="{{form.pinned}}" color="#34C759" bindchange="onPinChange" />
+      </view>
+    </view>
+
+    <view wx:if="{{calendarSyncedAt}}" class="synced-note">曾写入过系统日历；若修改了提醒时间，请重新写入一次。</view>
+
+    <view wx:if="{{isEdit}}" class="delete-btn" bindtap="removeNote">删除这条记录</view>
+
+    <view class="footer-space"></view>
+  </view>
+
+  <view class="bottom-bar">
+    <block wx:if="{{hasReminder}}">
+      <view class="bottom-btn cal-btn pill-btn" bindtap="saveAndWriteCalendar" disabled="{{saving}}" hover-class="pill-btn-active">
+        <image src="/assets/icons/calendar.svg" mode="aspectFit" />
+        <text>写日历并保存</text>
+      </view>
+      <view class="bottom-btn save-btn pill-btn btn-primary" bindtap="saveAndBack" disabled="{{saving}}" hover-class="pill-btn-active">仅保存</view>
+    </block>
+    <view wx:else class="bottom-btn save-btn full-btn pill-btn btn-primary" bindtap="saveAndBack" disabled="{{saving}}" hover-class="pill-btn-active">保存这条</view>
+  </view>
+</view>

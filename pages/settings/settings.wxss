@@ -1,0 +1,343 @@
+.settings-page {
+  padding-top: 20rpx;
+}
+
+.brand-block {
+  text-align: center;
+  padding: 20rpx 0 32rpx;
+}
+
+.brand-icon {
+  width: 108rpx;
+  height: 108rpx;
+  border-radius: 32rpx;
+  background: #E9F5EE;
+  margin: 0 auto 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brand-icon image {
+  width: 62rpx;
+  height: 62rpx;
+}
+
+.brand-name {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #26352B;
+  letter-spacing: 2rpx;
+}
+
+.brand-slogan {
+  margin-top: 8rpx;
+  font-size: 23rpx;
+  color: #89958C;
+}
+
+.privacy-hero {
+  background: #FFFFFF;
+  border: none;
+  border-radius: 22rpx;
+  padding: 30rpx 26rpx 26rpx;
+  box-shadow: none;
+}
+
+.hero-top {
+  display: flex;
+  align-items: center;
+}
+
+.hero-shield {
+  width: 76rpx;
+  height: 76rpx;
+  border-radius: 24rpx;
+  background: #EAF5EE;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 20rpx;
+  flex-shrink: 0;
+}
+
+.hero-shield image {
+  width: 42rpx;
+  height: 42rpx;
+}
+
+.hero-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #223028;
+}
+
+.hero-sub {
+  font-size: 21rpx;
+  color: #7A8780;
+  margin-top: 6rpx;
+}
+
+.hero-stats {
+  display: flex;
+  margin-top: 26rpx;
+}
+
+.stat-box {
+  flex: 1;
+  background: #F2F6F3;
+  border-radius: 18rpx;
+  text-align: center;
+  padding: 16rpx 0;
+}
+
+.stat-box + .stat-box {
+  margin-left: 14rpx;
+}
+
+.stat-num {
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #248A3D;
+}
+
+.stat-label {
+  font-size: 20rpx;
+  color: #7B8880;
+  margin-top: 4rpx;
+}
+
+.block-card {
+  padding: 28rpx;
+}
+
+.no-pad-y {
+  padding-top: 6rpx;
+  padding-bottom: 6rpx;
+}
+
+.storage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.storage-title {
+  font-size: 26rpx;
+  color: #45534A;
+  font-weight: 600;
+}
+
+.storage-value {
+  font-size: 23rpx;
+  color: #8B958E;
+}
+
+.progress-track {
+  margin-top: 20rpx;
+  height: 14rpx;
+  background: #EDF1EB;
+  border-radius: 999rpx;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 14rpx;
+  background: #34C759;
+  border-radius: 999rpx;
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.storage-hint {
+  margin-top: 14rpx;
+  font-size: 22rpx;
+  color: #9AA39C;
+}
+
+.backup-buttons {
+  display: flex;
+  margin-top: 28rpx;
+}
+
+.backup-btn {
+  flex: 1;
+  height: 84rpx;
+}
+
+.backup-btn + .backup-btn {
+  margin-left: 20rpx;
+}
+
+.backup-btn image {
+  width: 30rpx;
+  height: 30rpx;
+  margin-right: 10rpx;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 26rpx 0;
+}
+
+.setting-copy {
+  flex: 1;
+  padding-right: 16rpx;
+}
+
+.setting-title {
+  font-size: 27rpx;
+  color: #2E3B32;
+  font-weight: 500;
+}
+
+.setting-desc {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: #97A098;
+}
+
+.setting-right {
+  display: flex;
+  align-items: center;
+}
+
+.setting-status {
+  font-size: 23rpx;
+  color: #7F8B82;
+  margin-right: 6rpx;
+}
+
+.enabled-pill {
+  font-size: 21rpx;
+  color: #55775D;
+  background: #EBF3EA;
+  padding: 6rpx 18rpx;
+  border-radius: 999rpx;
+}
+
+.row-line {
+  height: 1rpx;
+  background: #EFF2ED;
+}
+
+.faq-card {
+  padding-top: 8rpx;
+  padding-bottom: 24rpx;
+}
+
+.faq-item {
+  padding: 26rpx 0;
+  border-bottom: 1rpx solid #F0F3EE;
+}
+
+.faq-question {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 27rpx;
+  color: #344138;
+  font-weight: 500;
+}
+
+.faq-symbol {
+  font-size: 34rpx;
+  color: #8BA58E;
+  font-weight: 400;
+  margin-left: 20rpx;
+}
+
+.faq-answer {
+  margin-top: 16rpx;
+  font-size: 24rpx;
+  color: #6F7C73;
+  line-height: 1.75;
+}
+
+.privacy-link {
+  margin: 24rpx auto 0;
+  font-size: 24rpx;
+  color: #55775D;
+  padding: 12rpx;
+}
+
+.clear-btn {
+  margin: 44rpx auto 20rpx;
+  font-size: 25rpx;
+  color: #C07B6C;
+  padding: 20rpx 40rpx;
+}
+
+.tab-spacer {
+  height: 100rpx;
+}
+
+.export-tip {
+  margin-top: 20rpx;
+  padding: 18rpx 20rpx;
+  background: #FBF3EA;
+  color: #977252;
+  font-size: 23rpx;
+  line-height: 1.6;
+  border-radius: 18rpx;
+}
+
+.plain-export-btn {
+  margin-top: 24rpx;
+  font-size: 23rpx;
+  color: #7F8C82;
+  text-align: center;
+}
+
+.import-textarea {
+  margin-top: 22rpx;
+  width: 100%;
+  height: 220rpx;
+  background: #F5F7F3;
+  border-radius: 20rpx;
+  padding: 20rpx;
+  font-size: 24rpx;
+  color: #27332B;
+}
+
+.placeholder {
+  color: #A7AFA9;
+}
+
+.import-modes {
+  display: flex;
+  margin-top: 22rpx;
+}
+
+.import-mode {
+  flex: 1;
+  text-align: center;
+  padding: 16rpx 0;
+  border-radius: 18rpx;
+  background: #F3F5F1;
+  font-size: 23rpx;
+  color: #7A867D;
+}
+
+.import-mode + .import-mode {
+  margin-left: 16rpx;
+}
+
+.import-mode.active {
+  background: #E5F0E6;
+  color: #4E7056;
+  font-weight: 600;
+}
+
+.privacy-scroll {
+  margin-top: 20rpx;
+  max-height: 620rpx;
+}
+
+.privacy-para {
+  font-size: 25rpx;
+  color: #5C6B61;
+  line-height: 1.75;
+  margin-bottom: 18rpx;
+}

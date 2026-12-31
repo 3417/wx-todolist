@@ -1,0 +1,212 @@
+page {
+  background-color: #F4F6F4;
+  color: #1C1C1E;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  font-size: 28rpx;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+view, text, input, textarea, button, scroll-view, switch, picker {
+  box-sizing: border-box;
+}
+
+button {
+  margin: 0;
+  padding: 0;
+  line-height: 1.4;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+}
+
+button::after {
+  border: none;
+}
+
+.container {
+  min-height: 100vh;
+  padding: 20rpx 32rpx 60rpx;
+}
+
+.card {
+  background: #FFFFFF;
+  border-radius: 22rpx;
+  border: none;
+  box-shadow: none;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 34rpx 6rpx 14rpx;
+}
+
+.section-title {
+  font-size: 25rpx;
+  font-weight: 500;
+  color: #68736C;
+  letter-spacing: 0.5rpx;
+}
+
+.section-sub {
+  font-size: 23rpx;
+  color: #8E8E93;
+}
+
+.pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20rpx;
+  font-size: 25rpx;
+  font-weight: 500;
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.18s ease, background-color 0.2s ease;
+}
+
+.pill-btn-active {
+  opacity: 0.86;
+  transform: scale(0.96);
+}
+
+.btn-primary {
+  background: #34C759;
+  color: #FFFFFF;
+}
+
+.btn-soft {
+  background: #E9F8EE;
+  color: #248A3D;
+}
+
+.btn-outline {
+  background: #FFFFFF;
+  color: #248A3D;
+  border: 1rpx solid #D5EFE0;
+}
+
+.icon-sm {
+  width: 30rpx;
+  height: 30rpx;
+  flex-shrink: 0;
+}
+
+.icon-md {
+  width: 38rpx;
+  height: 38rpx;
+  flex-shrink: 0;
+}
+
+.privacy-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 7rpx 16rpx;
+  background: #E9F8EE;
+  color: #248A3D;
+  font-size: 22rpx;
+  border-radius: 999rpx;
+}
+
+.privacy-chip image {
+  width: 26rpx;
+  height: 26rpx;
+  margin-right: 8rpx;
+}
+
+.tag-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 21rpx;
+  padding: 4rpx 14rpx;
+  border-radius: 999rpx;
+  line-height: 1.5;
+}
+
+.tag-life { background: #E9F8EE; color: #248A3D; }
+.tag-work { background: #EBF0F7; color: #5C7394; }
+.tag-idea { background: #F7F0DF; color: #A57B38; }
+.tag-health { background: #E9F4F2; color: #4B857D; }
+.tag-important { background: #FAECE7; color: #C2705A; }
+
+.modal-mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(30, 40, 33, 0.32);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 44rpx;
+  animation: maskFadeIn 0.22s ease-out both;
+}
+
+.modal-card {
+  width: 100%;
+  background: #FFFFFF;
+  border-radius: 30rpx;
+  padding: 40rpx 36rpx 32rpx;
+  box-shadow: 0 24rpx 60rpx rgba(34, 52, 40, 0.14);
+  animation: modalSpringIn 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.06) both;
+}
+
+.page-enter {
+  animation: pageEnter 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes maskFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modalSpringIn {
+  from { opacity: 0; transform: translateY(24rpx) scale(0.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes pageEnter {
+  from { opacity: 0; transform: translateY(14rpx); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.modal-title {
+  font-size: 33rpx;
+  font-weight: 600;
+  color: #27332B;
+}
+
+.modal-body {
+  margin-top: 20rpx;
+  color: #68756C;
+  font-size: 27rpx;
+  line-height: 1.7;
+}
+
+.modal-actions {
+  display: flex;
+  margin-top: 34rpx;
+}
+
+.modal-actions .pill-btn {
+  flex: 1;
+  height: 84rpx;
+}
+
+.modal-actions .pill-btn + .pill-btn {
+  margin-left: 20rpx;
+}
+
+.safe-bottom {
+  height: env(safe-area-inset-bottom);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  view, button, image, text {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

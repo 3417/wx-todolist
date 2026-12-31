@@ -1,0 +1,187 @@
+<view class="container schedule-page">
+  <view class="page-head">
+    <view class="page-title">重要时刻，轻轻提醒</view>
+    <view class="page-desc">通勤日常与特别的日子，都不必全靠记性。</view>
+  </view>
+
+  <view class="guide-card">
+    <view class="guide-head" bindtap="toggleGuide">
+      <view class="guide-icon">
+        <image src="/assets/icons/info.svg" mode="aspectFit" />
+      </view>
+      <view class="guide-head-copy">
+        <view class="guide-title">纯本机也能按时收到提醒</view>
+        <view class="guide-sub">写入手机系统日历，微信关闭也不错过</view>
+      </view>
+      <text class="guide-toggle">{{guideExpanded ? '收起' : '详情'}}</text>
+    </view>
+    <view wx:if="{{guideExpanded}}" class="guide-detail">
+      <view>1. 小程序在打开时会主动检查到期的提醒。</view>
+      <view>2. 微信小程序被完全关闭后无法自己弹窗；点下方「写入日历」后，由手机自带日历负责系统通知，不经过我们的服务器。</view>
+      <view>3. 日历事件只写入标题、时间和提前提醒量，不写入备注正文。</view>
+      <view>4. 若修改了重复星期或时间，请先在手机日历里删除旧的重复事件再重新写入，避免重复提醒。</view>
+    </view>
+  </view>
+
+  <view class="section-header">
+    <text class="section-title">上下班提醒</text>
+    <picker mode="selector" range="{{advanceLabels}}" value="{{advanceIndex}}" bindchange="onAdvanceChange">
+      <view class="advance-select">{{advanceLabels[advanceIndex]}}</view>
+    </picker>
+  </view>
+
+  <view class="days-card card">
+    <view class="days-label">重复日期</view>
+    <view class="days-row">
+      <view
+        wx:for="{{dayOptions}}"
+        wx:key="day"
+        class="day-chip {{item.active ? 'active' : ''}}"
+        data-day="{{item.day}}"
+        bindtap="onToggleDay"
+      >{{item.label}}</view>
+    </view>
+  </view>
+
+  <view wx:if="{{commute}}" class="commute-card card morning-card">
+    <view class="commute-head">
+      <view class="commute-badge sun-badge">
+        <image src="/assets/icons/sun.svg" mode="aspectFit" />
+      </view>
+      <view class="commute-title-box">
+        <view class="commute-title">{{commute.morning.title}}</view>
+        <view class="commute-sub">清晨出发 · 开启新一天</view>
+      </view>
+      <switch checked="{{commute.morning.enabled}}" color="#34C759" data-slot="morning" bindchange="onSlotSwitch" />
+    </view>
+    <view class="commute-time-row">
+      <picker mode="time" value="{{commute.morning.time}}" data-slot="morning" bindchange="onSlotTime">
+        <view class="time-display">{{commute.morning.time}}</view>
+      </picker>
+      <view class="time-tip">点击时间可修改</view>
+    </view>
+    <view class="commute-note-row">
+      <input class="commute-note-input" value="{{commute.morning.note}}" placeholder="写句给自己的提醒…" placeholder-class="placeholder" data-slot="morning" bindblur="onSlotNote" maxlength="80" />
+      <view class="sync-btn pill-btn btn-soft" data-slot="morning" bindtap="startCommuteSync" hover-class="pill-btn-active">
+        <image src="/assets/icons/calendar.svg" mode="aspectFit" />
+        <text>写入日历</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{commute}}" class="commute-card card evening-card">
+    <view class="commute-head">
+      <view class="commute-badge moon-badge">
+        <image src="/assets/icons/moon.svg" mode="aspectFit" />
+      </view>
+      <view class="commute-title-box">
+        <view class="commute-title">{{commute.evening.title}}</view>
+        <view class="commute-sub">暮色归家 · 好好放松</view>
+      </view>
+      <switch checked="{{commute.evening.enabled}}" color="#34C759" data-slot="evening" bindchange="onSlotSwitch" />
+    </view>
+    <view class="commute-time-row">
+      <picker mode="time" value="{{commute.evening.time}}" data-slot="evening" bindchange="onSlotTime">
+        <view class="time-display">{{commute.evening.time}}</view>
+      </picker>
+      <view class="time-tip">点击时间可修改</view>
+    </view>
+    <view class="commute-note-row">
+      <input class="commute-note-input" value="{{commute.evening.note}}" placeholder="写句给自己的提醒…" placeholder-class="placeholder" data-slot="evening" bindblur="onSlotNote" maxlength="80" />
+      <view class="sync-btn pill-btn btn-soft" data-slot="evening" bindtap="startCommuteSync" hover-class="pill-btn-active">
+        <image src="/assets/icons/calendar.svg" mode="aspectFit" />
+        <text>写入日历</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="section-header">
+    <view class="event-head-left">
+      <text class="section-title">特殊日程</text>
+      <text class="section-sub event-count">{{upcomingCount}} 项待进行</text>
+    </view>
+    <view class="add-event-btn pill-btn btn-soft" bindtap="createEvent" hover-class="pill-btn-active">
+      <image src="/assets/icons/plus-green.svg" mode="aspectFit" />
+      <text>新建</text>
+    </view>
+  </view>
+
+  <view class="event-tabs">
+    <view class="event-tab {{scheduleTab === 'upcoming' ? 'active' : ''}}" data-tab="upcoming" bindtap="switchScheduleTab">待进行</view>
+    <view class="event-tab {{scheduleTab === 'all' ? 'active' : ''}}" data-tab="all" bindtap="switchScheduleTab">全部记录</view>
+  </view>
+
+  <view
+    wx:for="{{events}}"
+    wx:key="id"
+    class="event-card card {{item.done ? 'is-done' : ''}}"
+    data-id="{{item.id}}"
+    bindtap="openEdit"
+    hover-class="card-hover"
+  >
+    <view class="event-date-block">
+      <view class="event-day-label">{{item.dayText}}</view>
+      <view class="event-date-md">{{item.monthDay}}</view>
+      <view wx:if="{{item.weekdayText}}" class="event-week">周{{item.weekdayText}}</view>
+    </view>
+    <view class="event-divider"></view>
+    <view class="event-body">
+      <view class="event-title">{{item.displayTitle}}</view>
+      <view wx:if="{{item.content && item.title}}" class="event-content">{{item.content}}</view>
+      <view class="event-meta">
+        <text class="event-time {{item.overdue ? 'overdue' : ''}}">{{item.timeText}}</text>
+        <text wx:if="{{item.remindAt}}" class="event-advance">{{item.advanceText}}</text>
+        <text wx:if="{{item.done}}" class="event-done-label">已完成</text>
+      </view>
+    </view>
+    <view class="event-actions">
+      <view wx:if="{{!item.done}}" class="event-done-btn" catchtap="onToggleDone" data-id="{{item.id}}" aria-label="完成日程">
+        <image src="/assets/icons/check.svg" mode="aspectFit" />
+      </view>
+      <view wx:if="{{item.remindAt}}" class="event-cal-btn" catchtap="onSyncEvent" data-id="{{item.id}}" aria-label="写入系统日历">
+        <image src="/assets/icons/calendar.svg" mode="aspectFit" />
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{!events.length}}" class="schedule-empty">
+    <view class="empty-circle">
+      <image src="/assets/icons/calendar.svg" mode="aspectFit" />
+    </view>
+    <view class="empty-title">还没有特别安排的日程</view>
+    <view class="empty-desc">纪念日、体检、聚会…交给未来提醒</view>
+    <view class="create-empty pill-btn btn-primary" bindtap="createEvent">添加第一个日程</view>
+  </view>
+
+  <view class="tab-spacer"></view>
+
+  <view wx:if="{{syncModal.visible}}" class="modal-mask" catchtouchmove="noop">
+    <view class="modal-card">
+      <view class="modal-title">{{syncModal.done ? '日历提醒已写入' : '逐条确认系统日历'}}</view>
+      <block wx:if="{{!syncModal.done}}">
+        <view class="modal-body">
+          每周通勤在系统日历中需要按星期分别建立重复规则。请点击下方按钮，在手机日历弹窗中确认这一条。
+        </view>
+        <view class="sync-preview">
+          <view class="sync-preview-count">第 {{syncModal.index + 1}} 条 / 共 {{syncModal.items.length}} 条</view>
+          <view class="sync-preview-title">{{syncModal.currentTitle}}</view>
+          <view class="sync-preview-label">{{syncModal.currentLabel}} · 每周重复</view>
+        </view>
+        <view class="sync-privacy">只写入标题与时间，不写入备注正文</view>
+        <view class="modal-actions">
+          <view class="pill-btn btn-outline" bindtap="closeSyncModal" disabled="{{syncModal.syncing}}">稍后继续</view>
+          <view class="pill-btn btn-primary" bindtap="addCurrentCalendarItem" disabled="{{syncModal.syncing}}">
+            {{syncModal.syncing ? '等待确认…' : '添加这一条'}}
+          </view>
+        </view>
+        <view class="skip-link" bindtap="skipSyncItem" disabled="{{syncModal.syncing}}">跳过这一条</view>
+      </block>
+      <block wx:else>
+        <view class="modal-body">已完成确认，系统日历会按设定周期在本地发出通知。如中途跳过了某条，可随时再次写入。</view>
+        <view class="modal-actions">
+          <view class="pill-btn btn-primary" bindtap="finishSyncModal">完成</view>
+        </view>
+      </block>
+    </view>
+  </view>
+</view>

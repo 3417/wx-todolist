@@ -1,0 +1,2849 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>有记可循 · 可交互效果预览</title>
+<style>.screen-scroll {
+  background-color: #F4F6F4;
+  color: #1C1C1E;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  font-size: 14.00px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+view, text, input, textarea, button, scroll-view, switch, picker {
+  box-sizing: border-box;
+}
+
+button {
+  margin: 0;
+  padding: 0;
+  line-height: 1.4;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+}
+
+button::after {
+  border: none;
+}
+
+.container {
+  min-height: 100vh;
+  padding: 10.00px 16.00px 30.00px;
+}
+
+.card {
+  background: #FFFFFF;
+  border-radius: 11.00px;
+  border: none;
+  box-shadow: none;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 17.00px 3.00px 7.00px;
+}
+
+.section-title {
+  font-size: 12.50px;
+  font-weight: 500;
+  color: #68736C;
+  letter-spacing: 0.25px;
+}
+
+.section-sub {
+  font-size: 11.50px;
+  color: #8E8E93;
+}
+
+.pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10.00px;
+  font-size: 12.50px;
+  font-weight: 500;
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.18s ease, background-color 0.2s ease;
+}
+
+.pill-btn-active {
+  opacity: 0.86;
+  transform: scale(0.96);
+}
+
+.btn-primary {
+  background: #34C759;
+  color: #FFFFFF;
+}
+
+.btn-soft {
+  background: #E9F8EE;
+  color: #248A3D;
+}
+
+.btn-outline {
+  background: #FFFFFF;
+  color: #248A3D;
+  border: 0.50px solid #D5EFE0;
+}
+
+.icon-sm {
+  width: 15.00px;
+  height: 15.00px;
+  flex-shrink: 0;
+}
+
+.icon-md {
+  width: 19.00px;
+  height: 19.00px;
+  flex-shrink: 0;
+}
+
+.privacy-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3.50px 8.00px;
+  background: #E9F8EE;
+  color: #248A3D;
+  font-size: 11.00px;
+  border-radius: 499.50px;
+}
+
+.privacy-chip img {
+  width: 13.00px;
+  height: 13.00px;
+  margin-right: 4.00px;
+}
+
+.tag-pill {
+  display: inline-flex;
+  align-items: center;
+  font-size: 10.50px;
+  padding: 2.00px 7.00px;
+  border-radius: 499.50px;
+  line-height: 1.5;
+}
+
+.tag-life { background: #E9F8EE; color: #248A3D; }
+.tag-work { background: #EBF0F7; color: #5C7394; }
+.tag-idea { background: #F7F0DF; color: #A57B38; }
+.tag-health { background: #E9F4F2; color: #4B857D; }
+.tag-important { background: #FAECE7; color: #C2705A; }
+
+.modal-mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(30, 40, 33, 0.32);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22.00px;
+  animation: maskFadeIn 0.22s ease-out both;
+}
+
+.modal-card {
+  width: 100%;
+  background: #FFFFFF;
+  border-radius: 15.00px;
+  padding: 20.00px 18.00px 16.00px;
+  box-shadow: 0 12.00px 30.00px rgba(34, 52, 40, 0.14);
+  animation: modalSpringIn 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.06) both;
+}
+
+.page-enter {
+  animation: pageEnter 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes maskFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modalSpringIn {
+  from { opacity: 0; transform: translateY(12.00px) scale(0.94); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes pageEnter {
+  from { opacity: 0; transform: translateY(7.00px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.modal-title {
+  font-size: 16.50px;
+  font-weight: 600;
+  color: #27332B;
+}
+
+.modal-body {
+  margin-top: 10.00px;
+  color: #68756C;
+  font-size: 13.50px;
+  line-height: 1.7;
+}
+
+.modal-actions {
+  display: flex;
+  margin-top: 17.00px;
+}
+
+.modal-actions .pill-btn {
+  flex: 1;
+  height: 42.00px;
+}
+
+.modal-actions .pill-btn + .pill-btn {
+  margin-left: 10.00px;
+}
+
+.safe-bottom {
+  height: env(safe-area-inset-bottom);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  view, button, img, text {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.index-.screen-scroll {
+  padding: 12.00px 14.00px 32.00px;
+  background-color: #F4F6F4;
+}
+
+.placeholder {
+  color: #A7B0AA;
+  font-weight: 400;
+}
+
+/* 头部：编辑式大标题 + 克制的一行副文案 */
+.hero-head {
+  padding: 2.00px 2.00px 0;
+}
+
+.date-eyebrow {
+  font-size: 11.50px;
+  color: #7B8680;
+  letter-spacing: 0.25px;
+}
+
+.brand-row {
+  margin-top: 4.00px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand-title {
+  font-size: 25.00px;
+  font-weight: 700;
+  color: #1F2823;
+  letter-spacing: 0.50px;
+  line-height: 1.25;
+}
+
+.local-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4.00px 9.00px;
+  border-radius: 499.50px;
+  background: #E6F5EB;
+  color: #278644;
+  font-size: 11.00px;
+  font-weight: 500;
+}
+
+.local-badge img {
+  width: 13.00px;
+  height: 13.00px;
+  margin-right: 4.00px;
+}
+
+.hero-sub {
+  margin-top: 5.00px;
+  font-size: 12.00px;
+  color: #7D8781;
+}
+
+/* 快捷输入：紧凑一体化卡片 */
+.quick-card {
+  margin-top: 14.00px;
+  background: #FFFFFF;
+  border: 0.50px solid #E6ECE7;
+  border-radius: 13.00px;
+  padding: 11.00px 12.00px 9.00px;
+  box-shadow: 0 3.00px 9.00px rgba(40, 65, 48, 0.035);
+}
+
+.quick-textarea {
+  width: 100%;
+  min-height: 32.00px;
+  max-height: 100.00px;
+  font-size: 14.00px;
+  line-height: 1.5;
+  color: #1F2823;
+  box-sizing: border-box;
+}
+
+.quick-footer {
+  margin-top: 7.00px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.quick-types {
+  display: flex;
+  background: #F1F4F2;
+  padding: 2.00px;
+  border-radius: 8.00px;
+}
+
+.quick-type {
+  padding: 4.00px 10.00px;
+  font-size: 11.50px;
+  color: #78837C;
+  border-radius: 6.00px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.quick-type.active {
+  background: #FFFFFF;
+  color: #1F2823;
+  font-weight: 600;
+  box-shadow: 0 1.00px 3.00px rgba(0, 0, 0, 0.06);
+}
+
+.quick-actions {
+  display: flex;
+  align-items: center;
+}
+
+.quick-remind {
+  width: 32.00px;
+  height: 32.00px;
+  margin-right: 8.00px;
+  border-radius: 50%;
+  background: #FBF4E8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.quick-remind img {
+  width: 17.00px;
+  height: 17.00px;
+}
+
+.icon-press {
+  transform: scale(0.9);
+  opacity: 0.8;
+}
+
+.submit-quick {
+  flex-shrink: 0;
+  min-width: 68.00px;
+  height: 32.00px;
+  padding: 0 14.00px;
+  border-radius: 16.00px;
+  font-size: 12.50px;
+  font-weight: 600;
+}
+
+/* 最近提醒：单行轻提示条，不再是一张厚卡片 */
+.next-strip {
+  margin-top: 10.00px;
+  padding: 8.00px 10.00px;
+  border-radius: 10.00px;
+  background: #E8F5EC;
+  display: flex;
+  align-items: center;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.next-bell {
+  width: 22.00px;
+  height: 22.00px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 7.00px;
+  flex-shrink: 0;
+}
+
+.next-bell img {
+  width: 13.00px;
+  height: 13.00px;
+}
+
+.next-line {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  font-size: 12.00px;
+}
+
+.next-time {
+  color: #287B43;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.next-sep {
+  color: #8CBF9B;
+  margin: 0 5.00px;
+  flex-shrink: 0;
+}
+
+.next-name {
+  color: #264432;
+  font-weight: 500;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.next-arrow {
+  width: 13.00px;
+  height: 13.00px;
+  margin-left: 5.00px;
+  opacity: 0.65;
+}
+
+.press-dim {
+  opacity: 0.8;
+  transform: scale(0.99);
+}
+
+/* 搜索与轻量筛选胶囊（去掉厚重灰轨道） */
+.search-bar {
+  margin-top: 12.00px;
+  height: 38.00px;
+  background: #FFFFFF;
+  border: 0.50px solid #E7ECE8;
+  border-radius: 10.00px;
+  padding: 0 12.00px;
+  display: flex;
+  align-items: center;
+}
+
+.search-icon {
+  width: 15.00px;
+  height: 15.00px;
+  margin-right: 7.00px;
+  opacity: 0.75;
+}
+
+.search-input {
+  flex: 1;
+  font-size: 12.50px;
+  color: #26312B;
+}
+
+.search-clear {
+  width: 16.00px;
+  height: 16.00px;
+  padding: 4.00px;
+  margin-right: -4.00px;
+}
+
+.filter-chips {
+  margin-top: 10.00px;
+  display: flex;
+  align-items: center;
+}
+
+.filter-chip {
+  padding: 5.50px 13.00px;
+  margin-right: 7.00px;
+  border-radius: 499.50px;
+  font-size: 12.00px;
+  color: #68746C;
+  background: #FFFFFF;
+  border: 0.50px solid #E5ECE7;
+  transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease, transform 0.18s ease;
+}
+
+.filter-chip.active {
+  background: #E1F4E7;
+  color: #237D3B;
+  border-color: #B8E5C5;
+  font-weight: 600;
+}
+
+.filter-chip:active {
+  transform: scale(0.95);
+}
+
+.list-meta-row {
+  margin: 12.00px 3.00px 7.00px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.list-meta {
+  font-size: 11.00px;
+  color: #7E8882;
+}
+
+.list-hint {
+  font-size: 10.50px;
+  color: #A6AFA9;
+}
+
+/* 卡片列表：Bear / Notes 式紧凑层级 */
+.notes-list.list-switch-anim {
+  animation: listFadeIn 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.note-row {
+  position: relative;
+  margin-bottom: 8.00px;
+  border-radius: 12.00px;
+  background: transparent;
+  overflow: hidden;
+  max-height: 480.00px;
+  transition: max-height 0.36s cubic-bezier(0.32, 0.72, 0, 1),
+    opacity 0.28s ease,
+    margin-bottom 0.36s cubic-bezier(0.32, 0.72, 0, 1),
+    transform 0.36s cubic-bezier(0.32, 0.72, 0, 1);
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+}
+
+.note-card {
+  position: relative;
+  z-index: 1;
+  background: #FFFFFF;
+  border: 0.50px solid #E8EEE9;
+  border-radius: 12.00px;
+  padding: 10.00px 12.00px 12.00px;
+  box-shadow: 0 2.00px 7.00px rgba(38, 62, 45, 0.03);
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    border-top-right-radius 0.28s ease,
+    border-bottom-right-radius 0.28s ease,
+    opacity 0.22s ease;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+.tone-plain { background-color: #FFFFFF; }
+.tone-mint { background-color: #F4FAF6; border-color: #E2EFE6; }
+.tone-cream { background-color: #FDFBF5; border-color: #F0ECE0; }
+.tone-peach { background-color: #FEF8F5; border-color: #F4E8E1; }
+
+.card-hover {
+  opacity: 0.88;
+}
+
+.note-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 17.00px;
+}
+
+.tag-inline {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.tag-dot {
+  width: 6.00px;
+  height: 6.00px;
+  border-radius: 50%;
+  margin-right: 5.00px;
+  flex-shrink: 0;
+}
+
+.tag-name {
+  font-size: 11.00px;
+  color: #748078;
+  font-weight: 500;
+}
+
+.pin-icon {
+  width: 12.00px;
+  height: 12.00px;
+  margin-left: 5.00px;
+  opacity: 0.9;
+}
+
+.head-right {
+  display: flex;
+  align-items: center;
+}
+
+.date-text {
+  font-size: 10.50px;
+  color: #A2ACA5;
+}
+
+.more-btn {
+  width: 24.00px;
+  height: 18.00px;
+  margin: -3.00px -6.00px -3.00px 2.00px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.more-btn img {
+  width: 16.00px;
+  height: 16.00px;
+  opacity: 0.58;
+}
+
+.note-main {
+  margin-top: 6.00px;
+  display: flex;
+  align-items: flex-start;
+}
+
+.note-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.check-box {
+  width: 18.00px;
+  height: 18.00px;
+  border-radius: 50%;
+  border: 1.25px solid #B3C5B8;
+  margin: 2.00px 9.00px 0 0;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.check-box:active {
+  transform: scale(0.86);
+}
+
+.check-box.checked {
+  background: #34C759;
+  border-color: #34C759;
+}
+
+.check-box img {
+  width: 12.00px;
+  height: 12.00px;
+  animation: checkPop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.note-title {
+  font-size: 14.50px;
+  font-weight: 600;
+  color: #1F2823;
+  line-height: 1.48;
+  word-break: break-word;
+}
+
+.plain-note-text {
+  font-weight: 500;
+  font-size: 14.00px;
+  line-height: 1.55;
+  color: #232F28;
+}
+
+.strike-text {
+  background-image: linear-gradient(#A8B0AA, #A8B0AA);
+  background-repeat: no-repeat;
+  background-position: 0 58%;
+  background-size: 0% 1.00px;
+  transition: background-size 0.32s ease, color 0.26s ease;
+}
+
+.is-done .note-title {
+  color: #A8B0AA;
+}
+
+.is-done .strike-text {
+  color: #A8B0AA;
+  background-size: 100% 1.00px;
+}
+
+.note-body {
+  margin-top: 4.00px;
+  font-size: 12.50px;
+  color: #77827B;
+  line-height: 1.5;
+  word-break: break-all;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.note-foot {
+  margin-top: 8.00px;
+  display: flex;
+}
+
+.note-foot.todo-indent {
+  padding-left: 27.00px;
+}
+
+.remind-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3.50px 8.00px;
+  border-radius: 7.00px;
+  background: #F0F6F1;
+  color: #528160;
+  font-size: 10.50px;
+  font-weight: 500;
+}
+
+.remind-pill img {
+  width: 12.00px;
+  height: 12.00px;
+  margin-right: 4.00px;
+}
+
+.remind-pill.overdue {
+  background: #FDEEEA;
+  color: #CC6150;
+}
+
+/* 左滑删除层 */
+.swipe-delete {
+  position: absolute;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  width: 75.00px;
+  border-radius: 0 12.00px 12.00px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+  font-size: 10.50px;
+  background: #FF3B30;
+}
+
+.swipe-delete img {
+  width: 17.00px;
+  height: 17.00px;
+  margin-bottom: 3.00px;
+}
+
+.swipe-delete:active {
+  background: #E0342B;
+}
+
+/* 动画 */
+.note-row.is-swiping .note-card {
+  transition: transform 0.04s linear;
+}
+
+.note-row.is-leaving {
+  max-height: 0;
+  opacity: 0;
+  margin-bottom: 0;
+  transform: scale(0.97);
+}
+
+.note-row.is-leaving .note-card {
+  transform: translate3d(0, 0, 0) !important;
+  border-top-right-radius: 12.00px !important;
+  border-bottom-right-radius: 12.00px !important;
+  transition: none;
+}
+
+.note-row.is-leaving .swipe-delete {
+  opacity: 0;
+  transform: translate3d(80px, 0, 0) !important;
+}
+
+.note-row.is-entering {
+  animation: cardSpringIn 0.48s cubic-bezier(0.2, 0.9, 0.3, 1.06) both;
+}
+
+.note-row.is-entering .note-card {
+  animation: newItemGlow 1.1s ease-out;
+}
+
+@keyframes cardSpringIn {
+  0% { opacity: 0; transform: translateY(-15.00px) scale(0.95); }
+  65% { opacity: 1; transform: translateY(2.00px) scale(1.006); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes newItemGlow {
+  0% { box-shadow: 0 0 0 3.00px rgba(52, 199, 89, 0.22); }
+  100% { box-shadow: 0 0 0 0 rgba(52, 199, 89, 0); }
+}
+
+@keyframes listFadeIn {
+  from { opacity: 0; transform: translateY(5.00px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes checkPop {
+  0% { transform: scale(0.2); opacity: 0; }
+  70% { transform: scale(1.18); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+/* 空状态 */
+.empty-box {
+  padding: 35.00px 15.00px 25.00px;
+  text-align: center;
+}
+
+.empty-illustration {
+  width: 66.00px;
+  height: 66.00px;
+  margin: 0 auto 14.00px;
+  border-radius: 50%;
+  background: #E8F3EB;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.empty-illustration img {
+  width: 30.00px;
+  height: 30.00px;
+}
+
+.empty-title {
+  font-size: 15.00px;
+  font-weight: 600;
+  color: #4B5850;
+}
+
+.empty-desc {
+  margin-top: 6.00px;
+  font-size: 12.00px;
+  color: #97A199;
+}
+
+.anim-fade-in {
+  animation: listFadeIn 0.32s ease-out both;
+}
+
+.fab {
+  position: fixed;
+  right: 15.00px;
+  bottom: calc(61.00px + env(safe-area-inset-bottom));
+  width: 50.00px;
+  min-width: 50.00px;
+  max-width: 50.00px;
+  height: 50.00px;
+  min-height: 50.00px;
+  max-height: 50.00px;
+  flex-shrink: 0;
+  overflow: hidden;
+  padding: 0;
+  margin: 0;
+  line-height: 1;
+  border-radius: 50%;
+  background: #34C759;
+  box-shadow: 0 6.00px 14.00px rgba(52, 199, 89, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  transition: transform 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.2), background-color 0.2s ease;
+}
+
+.fab img {
+  width: 22.00px;
+  height: 22.00px;
+}
+
+.fab-hover {
+  transform: scale(0.88) rotate(90deg);
+  background: #2AA84E;
+}
+
+.tab-spacer {
+  height: 50.00px;
+}
+
+.schedule-.screen-scroll {
+  padding-top: 9.00px;
+}
+
+.page-head {
+  padding: 5.00px 2.00px 13.00px;
+}
+
+.page-title {
+  font-size: 21.00px;
+  font-weight: 700;
+  color: #253229;
+}
+
+.page-desc {
+  margin-top: 5.00px;
+  font-size: 12.50px;
+  color: #7A867E;
+}
+
+.guide-card {
+  background: #E9F8EE;
+  border-radius: 11.00px;
+  padding: 13.00px 13.00px;
+}
+
+.guide-head {
+  display: flex;
+  align-items: center;
+}
+
+.guide-icon {
+  width: 35.00px;
+  height: 35.00px;
+  border-radius: 11.00px;
+  background: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 10.00px;
+}
+
+.guide-icon img {
+  width: 19.00px;
+  height: 19.00px;
+}
+
+.guide-head-copy {
+  flex: 1;
+}
+
+.guide-title {
+  font-size: 13.50px;
+  font-weight: 600;
+  color: #38523E;
+}
+
+.guide-sub {
+  margin-top: 2.00px;
+  font-size: 11.00px;
+  color: #6C846F;
+}
+
+.guide-toggle {
+  font-size: 11.50px;
+  color: #55775D;
+  padding: 4.00px;
+}
+
+.guide-detail {
+  margin-top: 11.00px;
+  padding-top: 10.00px;
+  border-top: 0.50px solid #D6E4D5;
+  font-size: 12.00px;
+  color: #536B58;
+  line-height: 1.75;
+}
+
+.advance-select {
+  font-size: 11.50px;
+  color: #248A3D;
+  background: #E9F8EE;
+  padding: 4.00px 10.00px;
+  border-radius: 499.50px;
+}
+
+.days-card {
+  padding: 11.00px 12.00px 13.00px;
+}
+
+.days-label {
+  font-size: 12.00px;
+  color: #7A867E;
+}
+
+.days-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10.00px;
+}
+
+.day-chip {
+  width: 36.00px;
+  height: 36.00px;
+  border-radius: 9.00px;
+  background: #EEF2EF;
+  color: #8B958E;
+  font-size: 13.00px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.day-chip.active {
+  background: #34C759;
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.commute-card {
+  margin-top: 10.00px;
+  padding: 14.00px;
+}
+
+.commute-head {
+  display: flex;
+  align-items: center;
+}
+
+.commute-badge {
+  width: 38.00px;
+  height: 38.00px;
+  border-radius: 12.00px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 10.00px;
+}
+
+.sun-badge { background: #FBF0E3; }
+.moon-badge { background: #EAF2EA; }
+
+.commute-badge img {
+  width: 21.00px;
+  height: 21.00px;
+}
+
+.commute-title-box {
+  flex: 1;
+}
+
+.commute-title {
+  font-size: 15.00px;
+  font-weight: 600;
+  color: #27332B;
+}
+
+.commute-sub {
+  font-size: 11.00px;
+  color: #96A098;
+  margin-top: 2.00px;
+}
+
+.commute-time-row {
+  display: flex;
+  align-items: baseline;
+  margin: 14.00px 0 12.00px 48.00px;
+}
+
+.time-display {
+  font-size: 34.00px;
+  font-weight: 700;
+  color: #1C1C1E;
+  line-height: 1.1;
+  letter-spacing: 1.00px;
+}
+
+.time-tip {
+  margin-left: 10.00px;
+  font-size: 11.00px;
+  color: #A4ACA6;
+}
+
+.commute-note-row {
+  display: flex;
+  align-items: center;
+  background: #F7F8F4;
+  border-radius: 11.00px;
+  padding: 5.00px 5.00px 5.00px 11.00px;
+}
+
+.commute-note-input {
+  flex: 1;
+  min-width: 0;
+  font-size: 12.00px;
+  color: #5B685E;
+}
+
+.sync-btn {
+  height: 32.00px;
+  padding: 0 10.00px;
+  margin-left: 6.00px;
+  flex-shrink: 0;
+}
+
+.sync-btn img {
+  width: 14.00px;
+  height: 14.00px;
+  margin-right: 4.00px;
+}
+
+.event-head-left {
+  display: flex;
+  align-items: baseline;
+}
+
+.event-count {
+  margin-left: 7.00px;
+}
+
+.add-event-btn {
+  height: 31.00px;
+  padding: 0 11.00px;
+}
+
+.add-event-btn img {
+  width: 13.00px;
+  height: 13.00px;
+  margin-right: 2.00px;
+}
+
+.event-tabs {
+  display: flex;
+  margin-bottom: 11.00px;
+}
+
+.event-tab {
+  font-size: 12.50px;
+  color: #8B958E;
+  padding: 4.00px 0 6.00px;
+  margin-right: 20.00px;
+  border-bottom: 2.00px solid transparent;
+}
+
+.event-tab.active {
+  color: #248A3D;
+  font-weight: 600;
+  border-bottom-color: #34C759;
+}
+
+.event-card {
+  display: flex;
+  align-items: center;
+  padding: 13.00px 11.00px;
+  margin-bottom: 9.00px;
+}
+
+.card-hover {
+  opacity: 0.8;
+}
+
+.event-date-block {
+  width: 56.00px;
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.event-day-label {
+  font-size: 10.50px;
+  color: #4E8C6D;
+}
+
+.event-date-md {
+  font-size: 17.00px;
+  font-weight: 700;
+  color: #2D3B31;
+  margin-top: 2.00px;
+}
+
+.event-week {
+  font-size: 10.00px;
+  color: #A0A8A2;
+  margin-top: 1.00px;
+}
+
+.event-divider {
+  width: 0.50px;
+  height: 41.00px;
+  background: #EBEFE9;
+  margin: 0 11.00px;
+}
+
+.event-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.event-title {
+  font-size: 14.00px;
+  font-weight: 600;
+  color: #27332B;
+  word-break: break-all;
+}
+
+.event-content {
+  margin-top: 3.00px;
+  font-size: 11.50px;
+  color: #8B958E;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.event-meta {
+  display: flex;
+  align-items: center;
+  margin-top: 6.00px;
+  font-size: 11.50px;
+}
+
+.event-time {
+  color: #4E7056;
+  font-weight: 600;
+}
+
+.event-time.overdue {
+  color: #C2705A;
+}
+
+.event-advance {
+  margin-left: 8.00px;
+  color: #929B95;
+  font-size: 10.50px;
+}
+
+.event-done-label {
+  margin-left: 7.00px;
+  color: #A5ADA7;
+  font-size: 10.50px;
+}
+
+.event-actions {
+  display: flex;
+  align-items: center;
+  margin-left: 5.00px;
+}
+
+.event-done-btn, .event-cal-btn {
+  width: 29.00px;
+  height: 29.00px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 4.00px;
+}
+
+.event-done-btn {
+  background: #34C759;
+}
+
+.event-done-btn img {
+  width: 13.00px;
+  height: 13.00px;
+}
+
+.event-done-btn .check {
+  filter: none;
+}
+
+.event-cal-btn {
+  background: #EDF4EC;
+}
+
+.event-cal-btn img {
+  width: 15.00px;
+  height: 15.00px;
+}
+
+.is-done .event-title {
+  color: #A1AAA3;
+  text-decoration: line-through;
+}
+
+.schedule-empty {
+  text-align: center;
+  padding: 28.00px 0 18.00px;
+}
+
+.empty-circle {
+  width: 60.00px;
+  height: 60.00px;
+  border-radius: 50%;
+  background: #EAF1E7;
+  margin: 0 auto 12.00px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.empty-circle img {
+  width: 28.00px;
+  height: 28.00px;
+}
+
+.empty-title {
+  font-size: 14.50px;
+  font-weight: 600;
+  color: #56665B;
+}
+
+.empty-desc {
+  font-size: 12.00px;
+  color: #98A19B;
+  margin-top: 5.00px;
+}
+
+.create-empty {
+  margin: 16.00px auto 0;
+  height: 40.00px;
+  padding: 0 20.00px;
+}
+
+.tab-spacer {
+  height: 50.00px;
+}
+
+.sync-preview {
+  margin-top: 14.00px;
+  padding: 13.00px;
+  background: #F3F7F2;
+  border-radius: 12.00px;
+}
+
+.sync-preview-count {
+  font-size: 11.00px;
+  color: #6E8B74;
+}
+
+.sync-preview-title {
+  font-size: 15.50px;
+  font-weight: 600;
+  color: #27332B;
+  margin-top: 4.00px;
+}
+
+.sync-preview-label {
+  font-size: 12.50px;
+  color: #6B7C6F;
+  margin-top: 3.00px;
+}
+
+.sync-privacy {
+  margin-top: 9.00px;
+  font-size: 11.00px;
+  color: #98A19B;
+  text-align: center;
+}
+
+.skip-link {
+  margin-top: 11.00px;
+  font-size: 12.00px;
+  color: #8B958E;
+}
+
+.settings-.screen-scroll {
+  padding-top: 10.00px;
+}
+
+.brand-block {
+  text-align: center;
+  padding: 10.00px 0 16.00px;
+}
+
+.brand-icon {
+  width: 54.00px;
+  height: 54.00px;
+  border-radius: 16.00px;
+  background: #E9F5EE;
+  margin: 0 auto 10.00px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brand-icon img {
+  width: 31.00px;
+  height: 31.00px;
+}
+
+.brand-name {
+  font-size: 20.00px;
+  font-weight: 700;
+  color: #26352B;
+  letter-spacing: 1.00px;
+}
+
+.brand-slogan {
+  margin-top: 4.00px;
+  font-size: 11.50px;
+  color: #89958C;
+}
+
+.privacy-hero {
+  background: #FFFFFF;
+  border: none;
+  border-radius: 11.00px;
+  padding: 15.00px 13.00px 13.00px;
+  box-shadow: none;
+}
+
+.hero-top {
+  display: flex;
+  align-items: center;
+}
+
+.hero-shield {
+  width: 38.00px;
+  height: 38.00px;
+  border-radius: 12.00px;
+  background: #EAF5EE;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 10.00px;
+  flex-shrink: 0;
+}
+
+.hero-shield img {
+  width: 21.00px;
+  height: 21.00px;
+}
+
+.hero-title {
+  font-size: 14.00px;
+  font-weight: 600;
+  color: #223028;
+}
+
+.hero-sub {
+  font-size: 10.50px;
+  color: #7A8780;
+  margin-top: 3.00px;
+}
+
+.hero-stats {
+  display: flex;
+  margin-top: 13.00px;
+}
+
+.stat-box {
+  flex: 1;
+  background: #F2F6F3;
+  border-radius: 9.00px;
+  text-align: center;
+  padding: 8.00px 0;
+}
+
+.stat-box + .stat-box {
+  margin-left: 7.00px;
+}
+
+.stat-num {
+  font-size: 16.00px;
+  font-weight: 700;
+  color: #248A3D;
+}
+
+.stat-label {
+  font-size: 10.00px;
+  color: #7B8880;
+  margin-top: 2.00px;
+}
+
+.block-card {
+  padding: 14.00px;
+}
+
+.no-pad-y {
+  padding-top: 3.00px;
+  padding-bottom: 3.00px;
+}
+
+.storage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.storage-title {
+  font-size: 13.00px;
+  color: #45534A;
+  font-weight: 600;
+}
+
+.storage-value {
+  font-size: 11.50px;
+  color: #8B958E;
+}
+
+.progress-track {
+  margin-top: 10.00px;
+  height: 7.00px;
+  background: #EDF1EB;
+  border-radius: 499.50px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 7.00px;
+  background: #34C759;
+  border-radius: 499.50px;
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.storage-hint {
+  margin-top: 7.00px;
+  font-size: 11.00px;
+  color: #9AA39C;
+}
+
+.backup-buttons {
+  display: flex;
+  margin-top: 14.00px;
+}
+
+.backup-btn {
+  flex: 1;
+  height: 42.00px;
+}
+
+.backup-btn + .backup-btn {
+  margin-left: 10.00px;
+}
+
+.backup-btn img {
+  width: 15.00px;
+  height: 15.00px;
+  margin-right: 5.00px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13.00px 0;
+}
+
+.setting-copy {
+  flex: 1;
+  padding-right: 8.00px;
+}
+
+.setting-title {
+  font-size: 13.50px;
+  color: #2E3B32;
+  font-weight: 500;
+}
+
+.setting-desc {
+  margin-top: 3.00px;
+  font-size: 11.00px;
+  color: #97A098;
+}
+
+.setting-right {
+  display: flex;
+  align-items: center;
+}
+
+.setting-status {
+  font-size: 11.50px;
+  color: #7F8B82;
+  margin-right: 3.00px;
+}
+
+.enabled-pill {
+  font-size: 10.50px;
+  color: #55775D;
+  background: #EBF3EA;
+  padding: 3.00px 9.00px;
+  border-radius: 499.50px;
+}
+
+.row-line {
+  height: 0.50px;
+  background: #EFF2ED;
+}
+
+.faq-card {
+  padding-top: 4.00px;
+  padding-bottom: 12.00px;
+}
+
+.faq-item {
+  padding: 13.00px 0;
+  border-bottom: 0.50px solid #F0F3EE;
+}
+
+.faq-question {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13.50px;
+  color: #344138;
+  font-weight: 500;
+}
+
+.faq-symbol {
+  font-size: 17.00px;
+  color: #8BA58E;
+  font-weight: 400;
+  margin-left: 10.00px;
+}
+
+.faq-answer {
+  margin-top: 8.00px;
+  font-size: 12.00px;
+  color: #6F7C73;
+  line-height: 1.75;
+}
+
+.privacy-link {
+  margin: 12.00px auto 0;
+  font-size: 12.00px;
+  color: #55775D;
+  padding: 6.00px;
+}
+
+.clear-btn {
+  margin: 22.00px auto 10.00px;
+  font-size: 12.50px;
+  color: #C07B6C;
+  padding: 10.00px 20.00px;
+}
+
+.tab-spacer {
+  height: 50.00px;
+}
+
+.export-tip {
+  margin-top: 10.00px;
+  padding: 9.00px 10.00px;
+  background: #FBF3EA;
+  color: #977252;
+  font-size: 11.50px;
+  line-height: 1.6;
+  border-radius: 9.00px;
+}
+
+.plain-export-btn {
+  margin-top: 12.00px;
+  font-size: 11.50px;
+  color: #7F8C82;
+  text-align: center;
+}
+
+.import-textarea {
+  margin-top: 11.00px;
+  width: 100%;
+  height: 110.00px;
+  background: #F5F7F3;
+  border-radius: 10.00px;
+  padding: 10.00px;
+  font-size: 12.00px;
+  color: #27332B;
+}
+
+.placeholder {
+  color: #A7AFA9;
+}
+
+.import-modes {
+  display: flex;
+  margin-top: 11.00px;
+}
+
+.import-mode {
+  flex: 1;
+  text-align: center;
+  padding: 8.00px 0;
+  border-radius: 9.00px;
+  background: #F3F5F1;
+  font-size: 11.50px;
+  color: #7A867D;
+}
+
+.import-mode + .import-mode {
+  margin-left: 8.00px;
+}
+
+.import-mode.active {
+  background: #E5F0E6;
+  color: #4E7056;
+  font-weight: 600;
+}
+
+.privacy-scroll {
+  margin-top: 10.00px;
+  max-height: 310.00px;
+}
+
+.privacy-para {
+  font-size: 12.50px;
+  color: #5C6B61;
+  line-height: 1.75;
+  margin-bottom: 9.00px;
+}
+
+.edit-.screen-scroll {
+  min-height: 100vh;
+}
+
+.edit-body {
+  padding: 11.00px 16.00px 0;
+}
+
+.type-switch {
+  display: flex;
+  background: #E4E9E6;
+  padding: 2.00px;
+  border-radius: 10.00px;
+  margin-bottom: 11.00px;
+}
+
+.type-option {
+  flex: 1;
+  text-align: center;
+  padding: 7.00px 0;
+  font-size: 12.50px;
+  color: #68736C;
+  border-radius: 8.00px;
+}
+
+.type-option.active {
+  background: #FFFFFF;
+  color: #1C1C1E;
+  font-weight: 600;
+  box-shadow: 0 1.00px 3.00px rgba(0, 0, 0, 0.08);
+}
+
+.editor-card {
+  padding: 14.00px 15.00px 16.00px;
+  border-radius: 16.00px;
+}
+
+.title-input {
+  width: 100%;
+  font-size: 17.50px;
+  font-weight: 600;
+  color: #253229;
+}
+
+.editor-line {
+  height: 0.50px;
+  background: #EFF2ED;
+  margin: 12.00px 0;
+}
+
+.content-input {
+  width: 100%;
+  min-height: 95.00px;
+  font-size: 14.00px;
+  color: #3B483F;
+  line-height: 1.7;
+}
+
+.placeholder {
+  color: #A7AFA9;
+  font-weight: 400;
+}
+
+.form-card {
+  margin-top: 12.00px;
+  padding: 14.00px 14.00px;
+}
+
+.row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.row-label-group {
+  display: flex;
+  align-items: center;
+}
+
+.label-icon {
+  width: 34.00px;
+  height: 34.00px;
+  border-radius: 11.00px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 10.00px;
+}
+
+.warm-icon {
+  background: #FBF0E6;
+}
+
+.label-icon img {
+  width: 18.00px;
+  height: 18.00px;
+}
+
+.card-label {
+  font-size: 14.50px;
+  font-weight: 600;
+  color: #27332B;
+}
+
+.card-hint {
+  font-size: 11.00px;
+  color: #98A19B;
+  margin-top: 1.50px;
+}
+
+.date-time-row {
+  display: flex;
+  margin-top: 14.00px;
+}
+
+.date-time-row picker {
+  flex: 1;
+}
+
+.date-time-row picker + picker {
+  margin-left: 10.00px;
+}
+
+.picker-box {
+  background: #F5F7F2;
+  border-radius: 11.00px;
+  padding: 10.00px 12.00px;
+}
+
+.picker-caption {
+  font-size: 10.50px;
+  color: #8B958E;
+}
+
+.picker-value {
+  font-size: 16.00px;
+  font-weight: 600;
+  color: #2E4333;
+  margin-top: 3.00px;
+}
+
+.sub-label {
+  font-size: 12.50px;
+  font-weight: 600;
+  color: #56655B;
+  margin-top: 14.00px;
+}
+
+.first-label {
+  margin-top: 0;
+}
+
+.advance-grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 9.00px -4.00px 0;
+}
+
+.advance-chip {
+  margin: 4.00px;
+  padding: 6.50px 11.00px;
+  border-radius: 8.00px;
+  background: #F3F5F0;
+  font-size: 12.00px;
+  color: #758178;
+}
+
+.advance-chip {
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.16s ease;
+}
+
+.advance-chip:active, .tag-choice:active, .tone-dot:active {
+  transform: scale(0.93);
+}
+
+.tag-choice, .tone-dot {
+  transition: all 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.tone-dot.selected {
+  animation: tonePop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.remind-expand {
+  animation: expandIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes tonePop {
+  0% { transform: scale(0.86); }
+  60% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+@keyframes expandIn {
+  from { opacity: 0; transform: translateY(-5.00px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.advance-chip.active {
+  background: #E9F8EE;
+  color: #248A3D;
+  font-weight: 600;
+  border: 0.50px solid #BCE9CB;
+}
+
+.calendar-tip {
+  display: flex;
+  align-items: flex-start;
+  margin-top: 13.00px;
+  padding: 9.00px 10.00px;
+  border-radius: 9.00px;
+  background: #F1F7F3;
+  font-size: 11.50px;
+  color: #5B7D68;
+  line-height: 1.55;
+}
+
+.calendar-tip img {
+  width: 14.00px;
+  height: 14.00px;
+  margin-right: 6.00px;
+  margin-top: 1.00px;
+}
+
+.tag-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 9.00px;
+}
+
+.tag-choice {
+  padding: 6.00px 14.00px;
+  border-radius: 499.50px;
+  font-size: 12.50px;
+  margin: 4.00px 7.00px 4.00px 0;
+  border: 1.00px solid transparent;
+  opacity: 0.72;
+}
+
+.tag-choice.active {
+  opacity: 1;
+  font-weight: 600;
+  border-color: currentColor;
+}
+
+.tone-label {
+  margin-top: 13.00px;
+}
+
+.tone-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10.00px;
+}
+
+.tone-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tone-dot {
+  width: 38.00px;
+  height: 38.00px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.00px solid #E4E8E2;
+}
+
+.tone-dot.selected {
+  border: 2.00px solid #34C759;
+}
+
+.tone-dot img {
+  width: 16.00px;
+  height: 16.00px;
+}
+
+.tone-bg-plain { background: #FFFFFF; }
+.tone-bg-mint { background: #E5F1E2; }
+.tone-bg-cream { background: #FAF0D8; }
+.tone-bg-peach { background: #FBE4DA; }
+
+.tone-name {
+  font-size: 11.00px;
+  color: #8B958E;
+  margin-top: 5.00px;
+}
+
+.divider {
+  height: 0.50px;
+  background: #EFF2ED;
+  margin: 14.00px 0 12.00px;
+}
+
+.pin-label {
+  font-size: 13.50px;
+  color: #3D4A41;
+}
+
+.synced-note {
+  margin-top: 11.00px;
+  font-size: 11.00px;
+  color: #87948B;
+  text-align: center;
+}
+
+.delete-btn {
+  margin: 18.00px auto 0;
+  text-align: center;
+  font-size: 13.00px;
+  color: #C86E60;
+  padding: 10.00px 20.00px;
+}
+
+.footer-space {
+  height: 100.00px;
+}
+
+.bottom-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #FCFDFB;
+  border-top: 0.50px solid #E8ECE5;
+  padding: 10.00px 16.00px calc(10.00px + env(safe-area-inset-bottom));
+  display: flex;
+  z-index: 30;
+}
+
+.bottom-btn {
+  height: 46.00px;
+  font-size: 14.00px;
+}
+
+.bottom-btn + .bottom-btn {
+  margin-left: 9.00px;
+}
+
+.cal-btn {
+  flex: 1.25;
+  background: #E9F8EE;
+  color: #248A3D;
+  font-weight: 600;
+}
+
+.cal-btn img {
+  width: 16.00px;
+  height: 16.00px;
+  margin-right: 5.00px;
+}
+
+.save-btn {
+  flex: 1;
+  font-weight: 600;
+}
+
+.full-btn {
+  flex: 1;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; background: #E3EAE1; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; color: #27332B; }
+body { min-height: 100vh; }
+.stage { min-height: 100vh; display: flex; align-items: center; justify-content: center; gap: 56px; padding: 36px 24px; }
+.info-panel { width: 320px; background: #fff; border-radius: 24px; padding: 32px 30px; box-shadow: 0 12px 36px rgba(55,80,62,.07); }
+.info-panel h1 { margin: 0 0 10px; font-size: 28px; letter-spacing: 1px; }
+.info-panel .sub { color: #6E7E72; font-size: 14px; line-height: 1.7; margin-bottom: 22px; }
+.info-panel ul { padding-left: 18px; color: #55665B; font-size: 14px; line-height: 2; }
+.info-panel button { width: 100%; height: 44px; margin-top: 10px; border-radius: 12px; background: #5E8065; color: #fff; font-size: 14px; cursor: pointer; font-weight: 600; }
+.info-panel button.secondary { background: #EAF2EA; color: #4E7056; }
+.badge-row { display: flex; gap: 8px; margin: 14px 0 6px; flex-wrap: wrap; }
+.badge { background: #EEF4EC; color: #55775D; font-size: 12px; padding: 4px 10px; border-radius: 99px; }
+.phone { width: 390px; height: 844px; background: #F4F6F4; position: relative; border-radius: 42px; box-shadow: 0 24px 70px rgba(40,62,47,.22); border: 9px solid #253129; overflow: hidden; display: flex; flex-direction: column; transform: translateZ(0); flex-shrink: 0; }
+.statusbar { height: 28px; background: #F4F6F4; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 4px 24px 0; font-size: 12px; font-weight: 600; color: #1f2a22; }
+.status-icons { display: flex; align-items: center; gap: 5px; font-size: 10px; }
+.battery { width: 22px; height: 11px; border: 1.4px solid #1f2a22; border-radius: 3px; position: relative; }
+.battery::before { content: ''; position: absolute; left: 1.5px; top: 1.5px; bottom: 1.5px; width: 75%; background: #1f2a22; border-radius: 1px; }
+.navbar { height: 46px; background: #F4F6F4; flex-shrink: 0; display: flex; align-items: center; justify-content: center; position: relative; font-size: 17px; font-weight: 600; color: #1f2a22; }
+.capsule { position: absolute; right: 12px; top: 7px; width: 84px; height: 32px; border: 1px solid rgba(30,40,32,.12); border-radius: 999px; display: flex; align-items: center; justify-content: space-around; font-size: 13px; color: #27332B; background: rgba(255,255,255,.4); }
+.capsule-dot { width: 1px; height: 16px; background: rgba(30,40,32,.12); }
+.screen-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; position: relative; }
+.screen-scroll::-webkit-scrollbar { display: none; }
+.tabbar { height: 74px; flex-shrink: 0; background: #FFFFFF; border-top: 1px solid #edf0ea; display: flex; padding-bottom: 16px; }
+.tab-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 11px; color: #8B958E; cursor: pointer; padding-top: 4px; }
+.tab-item.active { color: #54775B; font-weight: 600; }
+.tab-item img { width: 24px; height: 24px; margin-bottom: 3px; }
+.back-btn { position: absolute; left: 10px; top: 6px; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 400; cursor: pointer; }
+.modal-mask { position: absolute !important; }
+.wx-switch { position: relative; display: inline-block; width: 51px; height: 31px; flex-shrink: 0; cursor: pointer; }
+.wx-switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.wx-switch-track { position: absolute; inset: 0; background: #E2E7E0; border-radius: 999px; transition: background .18s; }
+.wx-switch-track::after { content: ''; position: absolute; top: 2.5px; left: 2.5px; width: 26px; height: 26px; background: #fff; border-radius: 50%; box-shadow: 0 2px 5px rgba(0,0,0,.16); transition: transform .18s; }
+.wx-switch input:checked + .wx-switch-track { background: #34C759; }
+.wx-switch input:checked + .wx-switch-track::after { transform: translateX(20px); }
+textarea { border: none; outline: none; resize: none; font-family: inherit; background: transparent; display: block; }
+input:not(.wx-switch-input) { border: none; outline: none; font-family: inherit; background: transparent; }
+button { cursor: pointer; font-family: inherit; }
+button:disabled { opacity: .55; cursor: default; }
+.picker-box { cursor: pointer; }
+.date-time-row > div { flex: 1; }
+.date-time-row > div + div { margin-left: 10px; }
+.time-display { cursor: pointer; }
+.privacy-hero, .card, .next-remind { cursor: default; }
+.sim-toast { position: absolute; left: 50%; top: 48%; transform: translate(-50%, -50%); background: rgba(32,43,35,.84); color: #fff; padding: 16px 22px; border-radius: 16px; font-size: 15px; z-index: 300; max-width: 76%; text-align: center; pointer-events: none; box-shadow: 0 10px 30px rgba(0,0,0,.15); }
+.sim-sheet { width: 100%; background: #FFFFFF; border-radius: 26px 26px 0 0; padding: 24px 22px 34px; box-shadow: 0 -10px 40px rgba(0,0,0,.12); }
+.sim-sheet-title { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+.sim-sheet-sub { font-size: 13px; color: #7D8980; margin-bottom: 18px; }
+.sim-option { padding: 14px 14px; border-bottom: 1px solid #eef1ec; font-size: 15px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+.sim-option:last-child { border-bottom: none; }
+.sim-opt-tag { font-size: 11px; background: #EAF2EA; color: #55775D; padding: 3px 8px; border-radius: 99px; }
+.sim-cal-sheet { width: 100%; background: #F7F8F5; border-radius: 24px; padding: 24px; box-shadow: 0 20px 50px rgba(0,0,0,.18); }
+.sim-cal-banner { background: #EAF2EA; color: #4E7056; font-size: 12px; border-radius: 10px; padding: 7px 12px; margin-bottom: 16px; font-weight: 600; }
+.sim-cal-row { background: #fff; border-radius: 12px; padding: 11px 14px; margin-bottom: 8px; font-size: 13px; display: flex; justify-content: space-between; }
+.sim-cal-row span:first-child { color: #7D8980; }
+.sim-actions { display: flex; gap: 12px; margin-top: 20px; }
+.sim-actions button { flex: 1; height: 44px; border-radius: 999px; font-size: 15px; font-weight: 600; border: none; }
+.sim-native-modal { width: 100%; background: #fff; border-radius: 24px; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.16); }
+.sim-native-body { padding: 26px 24px 24px; text-align: center; }
+.sim-native-title { font-size: 18px; font-weight: 700; }
+.sim-native-content { margin-top: 12px; font-size: 14px; color: #6E7B72; line-height: 1.65; white-space: pre-wrap; word-break: break-word; max-height: 300px; overflow-y: auto; }
+.sim-native-actions { display: flex; border-top: 1px solid #eef1ec; }
+.sim-native-actions button { flex: 1; height: 50px; background: #fff; font-size: 16px; color: #59655D; border: none; }
+.sim-native-actions button + button { border-left: 1px solid #eef1ec; color: #5E8065; font-weight: 600; }
+.sim-picker-input { width: 100%; height: 48px; border: 1px solid #DCE5DA; border-radius: 12px; padding: 0 14px; font-size: 18px; background: #fff; margin-top: 16px; color: #27332B; }
+body.capture { background: #F4F6F4; }
+body.capture .stage { display: block; padding: 0; min-height: 0; }
+body.capture .info-panel { display: none; }
+body.capture .phone { width: 390px; height: 844px; border: none; border-radius: 0; box-shadow: none; margin: 0; }
+
+.note-card { user-select: none; -webkit-user-select: none; }
+.check-box { animation: none !important; }
+.is-leaving { transition: none !important; }
+
+.note-card { user-select: none; -webkit-user-select: none; }
+.check-box img { animation: none !important; }
+.is-leaving { transition: none !important; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <aside class="info-panel">
+    <h1>有记可循</h1>
+    <div class="badge-row"><span class="badge">纯本机存储</span><span class="badge">鼠尾草绿</span><span class="badge">0 网络请求</span></div>
+    <div class="sub">这是运行<strong>小程序真实页面 JS、WXML 与 WXSS</strong>的浏览器交互预览。你可以直接打字、切换筛选、点底部 Tab、修改通勤时间，或点击「写入日历」查看模拟的系统日历确认弹窗。</div>
+    <ul>
+      <li>首页：快捷记录、搜索、滑动筛选、勾选待办</li><li>交互彩蛋：<strong>按住便签往左滑</strong>露出红色删除按钮；试试勾选待办看划线动画</li>
+      <li>提醒：通勤星期/时间设置、特殊日程</li>
+      <li>右下角 +：完整编辑与提醒设置</li>
+      <li>我的：备份导出/导入、隐私说明</li>
+    </ul>
+    <button onclick="window.resetPreview()">重置演示数据</button>
+    <button class="secondary" onclick="location.reload()">刷新当前预览</button>
+    <div class="sub" style="margin-top:16px;font-size:12px;">浏览器预览数据只保存在你电脑的浏览器本地（localStorage）。正式使用请导入微信开发者工具。</div>
+  </aside>
+  <div class="phone" id="phone">
+    <div class="statusbar"><span>9:41</span><span class="status-icons">5G <span class="battery"></span></span></div>
+    <div class="navbar"><span id="back-btn" class="back-btn">‹</span><span id="nav-title">有记可循</span><div class="capsule"><span>•••</span><div class="capsule-dot"></div><span>⊙</span></div></div>
+    <div class="screen-scroll" id="content"></div>
+    <div class="tabbar" id="tabbar"></div>
+    <div id="overlay-root"></div>
+  </div>
+</div>
+<script>
+const MODULE_SOURCES = {"utils/date":"const WEEKDAYS_SHORT = ['日', '一', '二', '三', '四', '五', '六'];\nconst WEEKDAYS_FULL = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];\nconst ADVANCE_OPTIONS = [\n  { label: '准时', value: 0 },\n  { label: '提前10分钟', value: 10 },\n  { label: '提前30分钟', value: 30 },\n  { label: '提前1小时', value: 60 },\n  { label: '提前1天', value: 1440 }\n];\n\nfunction pad(n) {\n  return n < 10 ? '0' + n : String(n);\n}\n\nfunction formatDate(ts) {\n  const d = new Date(ts);\n  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;\n}\n\nfunction formatTime(ts) {\n  const d = new Date(ts);\n  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;\n}\n\nfunction formatMonthDay(ts) {\n  const d = new Date(ts);\n  return `${d.getMonth() + 1}月${d.getDate()}日`;\n}\n\nfunction fromDateAndTime(dateStr, timeStr) {\n  const dateMatch = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(String(dateStr || ''));\n  const timeMatch = /^(\\d{2}):(\\d{2})$/.exec(String(timeStr || ''));\n  if (!dateMatch || !timeMatch) return NaN;\n  const year = Number(dateMatch[1]);\n  const month = Number(dateMatch[2]) - 1;\n  const day = Number(dateMatch[3]);\n  const hour = Number(timeMatch[1]);\n  const minute = Number(timeMatch[2]);\n  if (hour > 23 || minute > 59) return NaN;\n  const result = new Date(year, month, day, hour, minute, 0, 0);\n  if (result.getFullYear() !== year || result.getMonth() !== month || result.getDate() !== day) {\n    return NaN;\n  }\n  return result.getTime();\n}\n\nfunction toDateAndTime(ts) {\n  return { date: formatDate(ts), time: formatTime(ts) };\n}\n\nfunction isValidTime(timeStr) {\n  if (!/^\\d{2}:\\d{2}$/.test(String(timeStr || ''))) return false;\n  const [h, m] = timeStr.split(':').map(Number);\n  return h >= 0 && h <= 23 && m >= 0 && m <= 59;\n}\n\nfunction startOfDay(ts) {\n  const d = new Date(ts);\n  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();\n}\n\nfunction addDays(ts, days) {\n  return startOfDay(ts) + days * 24 * 60 * 60 * 1000;\n}\n\nfunction dayLabel(ts, now = Date.now()) {\n  const targetDay = startOfDay(ts);\n  const today = startOfDay(now);\n  const diff = Math.round((targetDay - today) / 86400000);\n  if (diff === 0) return '今天';\n  if (diff === 1) return '明天';\n  if (diff === 2) return '后天';\n  if (diff === -1) return '昨天';\n  const d = new Date(ts);\n  const yearPrefix = d.getFullYear() !== new Date(now).getFullYear() ? `${d.getFullYear()}年` : '';\n  return `${yearPrefix}${d.getMonth() + 1}月${d.getDate()}日`;\n}\n\nfunction weekdayShort(ts) {\n  return '周' + WEEKDAYS_SHORT[new Date(ts).getDay()];\n}\n\nfunction weekdayFull(ts) {\n  return WEEKDAYS_FULL[new Date(ts).getDay()];\n}\n\nfunction formatHeaderDate(ts) {\n  return `${formatMonthDay(ts)} · ${weekdayFull(ts)}`;\n}\n\nfunction greeting(ts) {\n  const hour = new Date(ts).getHours();\n  if (hour >= 5 && hour < 11) return '早上好，把小事轻轻记下';\n  if (hour >= 11 && hour < 14) return '中午好，记得休息一下';\n  if (hour >= 14 && hour < 18) return '下午好，慢慢来也很好';\n  if (hour >= 18 && hour < 23) return '晚上好，今天辛苦了';\n  return '夜深了，好梦也值得记下';\n}\n\nfunction advanceLabel(minutes) {\n  const found = ADVANCE_OPTIONS.find((item) => item.value === Number(minutes));\n  return found ? found.label : '准时';\n}\n\nfunction reminderText(remindAt, advanceMinutes, now = Date.now()) {\n  if (!remindAt) return '';\n  return `${dayLabel(remindAt, now)} ${formatTime(remindAt)}`;\n}\n\nmodule.exports = {\n  WEEKDAYS_SHORT,\n  WEEKDAYS_FULL,\n  ADVANCE_OPTIONS,\n  pad,\n  formatDate,\n  formatTime,\n  formatMonthDay,\n  fromDateAndTime,\n  toDateAndTime,\n  isValidTime,\n  startOfDay,\n  addDays,\n  dayLabel,\n  weekdayShort,\n  weekdayFull,\n  formatHeaderDate,\n  greeting,\n  advanceLabel,\n  reminderText\n};\n","utils/store":"const { isValidTime } = require('./date');\n\nconst NOTES_KEY = 'yiyu_notes_v1';\nconst SETTINGS_KEY = 'yiyu_settings_v1';\nconst MAX_SINGLE_KEY_BYTES = 900 * 1024;\n\nconst TAGS = ['生活', '工作', '灵感', '健康', '重要'];\nconst TONES = ['plain', 'mint', 'cream', 'peach'];\nconst TYPES = ['note', 'todo', 'event'];\nconst ADVANCES = [0, 10, 30, 60, 1440];\n\nconst DEFAULT_SETTINGS = {\n  commute: {\n    days: [1, 2, 3, 4, 5],\n    advanceMinutes: 0,\n    morning: { enabled: true, time: '08:20', title: '上班提醒', note: '出门记得带工牌和钥匙' },\n    evening: { enabled: true, time: '18:30', title: '下班提醒', note: '下班啦，记得带随身物品' },\n    lastNotified: {}\n  },\n  calendarSyncedAt: 0\n};\n\nfunction utf8Bytes(str) {\n  return unescape(encodeURIComponent(str)).length;\n}\n\nfunction clone(value) {\n  return JSON.parse(JSON.stringify(value));\n}\n\nfunction createId() {\n  return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);\n}\n\nfunction makeDefaultSettings() {\n  return clone(DEFAULT_SETTINGS);\n}\n\nfunction normalizeCommute(input = {}) {\n  const base = makeDefaultSettings().commute;\n  const days = Array.isArray(input.days)\n    ? Array.from(new Set(input.days.map(Number).filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))).sort()\n    : base.days;\n  const advance = ADVANCES.includes(Number(input.advanceMinutes)) ? Number(input.advanceMinutes) : base.advanceMinutes;\n  const normalizeSlot = (slot, fallback) => ({\n    enabled: typeof slot.enabled === 'boolean' ? slot.enabled : fallback.enabled,\n    time: isValidTime(slot.time) ? slot.time : fallback.time,\n    title: String(slot.title || fallback.title).trim().slice(0, 40) || fallback.title,\n    note: String(typeof slot.note === 'string' ? slot.note : fallback.note).trim().slice(0, 80)\n  });\n  const lastNotified = input.lastNotified && typeof input.lastNotified === 'object' ? input.lastNotified : {};\n  return {\n    days: days.length ? days : base.days,\n    advanceMinutes: advance,\n    morning: normalizeSlot(input.morning || {}, base.morning),\n    evening: normalizeSlot(input.evening || {}, base.evening),\n    lastNotified\n  };\n}\n\nfunction normalizeSettings(input = {}) {\n  return {\n    commute: normalizeCommute(input.commute),\n    calendarSyncedAt: Number(input.calendarSyncedAt) || 0\n  };\n}\n\nfunction normalizeNote(input = {}, now = Date.now()) {\n  const type = TYPES.includes(input.type) ? input.type : 'note';\n  const tag = TAGS.includes(input.tag) ? input.tag : '生活';\n  const tone = TONES.includes(input.tone) ? input.tone : 'plain';\n  const remindAt = Number.isFinite(Number(input.remindAt)) && Number(input.remindAt) > 0\n    ? Number(input.remindAt)\n    : null;\n  const createdAt = Number(input.createdAt) || now;\n  return {\n    id: String(input.id || createId()),\n    type,\n    title: String(input.title || '').trim().slice(0, 120),\n    content: String(input.content || '').trim().slice(0, 5000),\n    tag,\n    tone,\n    pinned: Boolean(input.pinned),\n    done: Boolean(input.done),\n    remindAt,\n    advanceMinutes: ADVANCES.includes(Number(input.advanceMinutes)) ? Number(input.advanceMinutes) : 0,\n    calendarSyncedAt: Number(input.calendarSyncedAt) || 0,\n    lastNotifiedKey: String(input.lastNotifiedKey || ''),\n    createdAt,\n    updatedAt: Number(input.updatedAt) || now\n  };\n}\n\nfunction noteSort(a, b) {\n  if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;\n  if (a.done !== b.done && a.type === 'todo' && b.type === 'todo') return a.done ? 1 : -1;\n  return b.updatedAt - a.updatedAt;\n}\n\nfunction createStore(wxApi) {\n  let notesCache = null;\n  let settingsCache = null;\n\n  function persistNotes(notes) {\n    const raw = JSON.stringify(notes);\n    if (utf8Bytes(raw) > MAX_SINGLE_KEY_BYTES) {\n      throw new Error('本地记录已接近容量上限，请先导出备份并清理部分旧记录');\n    }\n    try {\n      wxApi.setStorageSync(NOTES_KEY, notes);\n    } catch (err) {\n      throw new Error('保存失败：本机存储空间不足，请清理后重试');\n    }\n    notesCache = clone(notes);\n  }\n\n  function persistSettings(settings) {\n    try {\n      wxApi.setStorageSync(SETTINGS_KEY, settings);\n    } catch (err) {\n      throw new Error('设置保存失败，请稍后重试');\n    }\n    settingsCache = clone(settings);\n  }\n\n  return {\n    init() {\n      this.getSettings();\n      this.getNotes();\n    },\n\n    getNotes() {\n      if (notesCache) return clone(notesCache);\n      const raw = wxApi.getStorageSync(NOTES_KEY);\n      const list = Array.isArray(raw) ? raw.map((item) => normalizeNote(item)).sort(noteSort) : [];\n      notesCache = list;\n      return clone(list);\n    },\n\n    getNote(id) {\n      return this.getNotes().find((item) => item.id === id) || null;\n    },\n\n    saveNote(draft) {\n      const now = Date.now();\n      const notes = this.getNotes();\n      const existingIndex = notes.findIndex((item) => item.id === draft.id);\n      const merged = existingIndex >= 0 ? Object.assign({}, notes[existingIndex], draft) : Object.assign({}, draft);\n      const note = normalizeNote(merged, now);\n      if (!note.title && !note.content) {\n        throw new Error('至少写一点内容再保存吧');\n      }\n      if (note.type === 'event' && !note.title) {\n        note.title = note.content.slice(0, 40);\n      }\n      note.updatedAt = now;\n      if (existingIndex >= 0) {\n        note.createdAt = notes[existingIndex].createdAt;\n        notes.splice(existingIndex, 1, note);\n      } else {\n        note.createdAt = now;\n        notes.unshift(note);\n      }\n      persistNotes(notes);\n      return note;\n    },\n\n    toggleTodo(id) {\n      const note = this.getNote(id);\n      if (!note) return null;\n      note.done = !note.done;\n      note.updatedAt = Date.now();\n      return this.saveNote(note);\n    },\n\n    togglePin(id) {\n      const note = this.getNote(id);\n      if (!note) return null;\n      note.pinned = !note.pinned;\n      note.updatedAt = Date.now();\n      return this.saveNote(note);\n    },\n\n    removeNote(id) {\n      const notes = this.getNotes().filter((item) => item.id !== id);\n      persistNotes(notes);\n    },\n\n    markRemindersNotified(items) {\n      const notes = this.getNotes();\n      const settings = this.getSettings();\n      const noteMap = {};\n      notes.forEach((n) => { noteMap[n.id] = n; });\n      let noteChanged = false;\n      let settingChanged = false;\n      items.forEach((item) => {\n        if (item.source === 'commute') {\n          const key = item.slot === 'morning' ? 'morning' : 'evening';\n          settings.commute.lastNotified[key] = item.notifyKey;\n          settingChanged = true;\n        } else if (noteMap[item.id] && noteMap[item.id].lastNotifiedKey !== item.notifyKey) {\n          noteMap[item.id].lastNotifiedKey = item.notifyKey;\n          noteChanged = true;\n        }\n      });\n      if (noteChanged) persistNotes(Object.keys(noteMap).map((k) => noteMap[k]).sort(noteSort));\n      if (settingChanged) persistSettings(settings);\n    },\n\n    getSettings() {\n      if (settingsCache) return clone(settingsCache);\n      const raw = wxApi.getStorageSync(SETTINGS_KEY);\n      settingsCache = normalizeSettings(raw && typeof raw === 'object' ? raw : {});\n      return clone(settingsCache);\n    },\n\n    updateCommute(patch) {\n      const settings = this.getSettings();\n      settings.commute = normalizeCommute(Object.assign({}, settings.commute, patch));\n      persistSettings(settings);\n      return settings.commute;\n    },\n\n    updateSlot(slotName, patch) {\n      const settings = this.getSettings();\n      if (slotName !== 'morning' && slotName !== 'evening') return settings.commute;\n      const next = Object.assign({}, settings.commute[slotName], patch);\n      settings.commute = normalizeCommute(Object.assign({}, settings.commute, { [slotName]: next }));\n      persistSettings(settings);\n      return settings.commute;\n    },\n\n    markCalendarSynced(noteId) {\n      const settings = this.getSettings();\n      settings.calendarSyncedAt = Date.now();\n      persistSettings(settings);\n      if (noteId) {\n        const note = this.getNote(noteId);\n        if (note) {\n          note.calendarSyncedAt = settings.calendarSyncedAt;\n          this.saveNote(note);\n        }\n      }\n    },\n\n    exportBackup() {\n      return JSON.stringify({\n        app: 'yiyu-notes',\n        version: 1,\n        exportedAt: Date.now(),\n        notes: this.getNotes(),\n        settings: {\n          commute: Object.assign({}, this.getSettings().commute, { lastNotified: {} })\n        }\n      }, null, 2);\n    },\n\n    exportPlainText() {\n      const notes = this.getNotes();\n      const lines = [`有记可循备份（${notes.length} 条）`, ''];\n      notes.forEach((item, index) => {\n        const typeLabel = item.type === 'todo' ? '待办' : item.type === 'event' ? '日程' : '随手记';\n        const status = item.type === 'todo' ? (item.done ? '[已完成] ' : '[未完成] ') : '';\n        lines.push(`${index + 1}. ${status}${item.title || item.content.slice(0, 30)}（${typeLabel} · ${item.tag}）`);\n        if (item.title && item.content) lines.push(`   ${item.content}`);\n        if (item.remindAt) {\n          const d = new Date(item.remindAt);\n          const pad = (n) => (n < 10 ? '0' + n : String(n));\n          lines.push(`   提醒：${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`);\n        }\n        lines.push('');\n      });\n      return lines.join('\\n');\n    },\n\n    importBackup(text, mode = 'merge') {\n      if (!text || !String(text).trim()) throw new Error('请先粘贴备份内容');\n      if (utf8Bytes(String(text)) > 4 * 1024 * 1024) throw new Error('备份文件过大，无法导入');\n      let data;\n      try {\n        data = JSON.parse(String(text));\n      } catch (err) {\n        throw new Error('备份格式不正确，请粘贴完整的 JSON 备份内容');\n      }\n      if (!data || data.app !== 'yiyu-notes' || !Array.isArray(data.notes)) {\n        throw new Error('这不是有记可循的备份文件');\n      }\n      const importedNotes = data.notes\n        .filter((item) => item && typeof item === 'object' && (item.title || item.content))\n        .map((item) => normalizeNote(item));\n      let finalNotes;\n      if (mode === 'replace') {\n        finalNotes = importedNotes;\n      } else {\n        const map = {};\n        this.getNotes().concat(importedNotes).forEach((item) => {\n          if (!map[item.id] || map[item.id].updatedAt <= item.updatedAt) map[item.id] = item;\n        });\n        finalNotes = Object.keys(map).map((k) => map[k]);\n      }\n      finalNotes.sort(noteSort);\n      persistNotes(finalNotes);\n      if (data.settings && data.settings.commute) {\n        const nextSettings = normalizeSettings({ commute: data.settings.commute });\n        persistSettings(nextSettings);\n      }\n      return finalNotes.length;\n    },\n\n    clearAll() {\n      wxApi.removeStorageSync(NOTES_KEY);\n      wxApi.removeStorageSync(SETTINGS_KEY);\n      notesCache = null;\n      settingsCache = null;\n    },\n\n    getStorageInfo() {\n      try {\n        const info = wxApi.getStorageInfoSync();\n        return { usedKB: info.currentSize || 0, limitKB: info.limitSize || 10240 };\n      } catch (err) {\n        return { usedKB: 0, limitKB: 10240 };\n      }\n    }\n  };\n}\n\nlet defaultInstance = null;\nfunction getStore() {\n  if (!defaultInstance) {\n    defaultInstance = createStore(wx);\n  }\n  return defaultInstance;\n}\n\nmodule.exports = { TAGS, TONES, TYPES, DEFAULT_SETTINGS, createStore, getStore };\n","utils/reminder":"const { formatDate, formatTime, isValidTime, weekdayShort } = require('./date');\n\nfunction dueAlertWindow(dueTs, advanceMinutes, now) {\n  const alertAt = dueTs - Number(advanceMinutes || 0) * 60000;\n  const lateWindow = 60 * 60 * 1000;\n  return now >= alertAt && now <= dueTs + lateWindow;\n}\n\nfunction findDueReminders(notes, settings, now = Date.now()) {\n  const result = [];\n  notes.forEach((note) => {\n    if (note.done || !note.remindAt) return;\n    const notifyKey = String(note.remindAt);\n    if (note.lastNotifiedKey === notifyKey) return;\n    if (dueAlertWindow(note.remindAt, note.advanceMinutes, now)) {\n      result.push({\n        id: note.id,\n        source: 'note',\n        title: note.title || note.content.slice(0, 30),\n        content: note.content && note.title ? note.content.slice(0, 60) : '',\n        dueTs: note.remindAt,\n        notifyKey\n      });\n    }\n  });\n\n  const commute = settings && settings.commute;\n  if (commute) {\n    const d = new Date(now);\n    const weekday = d.getDay();\n    if (commute.days.includes(weekday)) {\n      ['morning', 'evening'].forEach((slot) => {\n        const config = commute[slot];\n        if (!config || !config.enabled || !isValidTime(config.time)) return;\n        const [h, m] = config.time.split(':').map(Number);\n        const dueTs = new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m, 0, 0).getTime();\n        const notifyKey = formatDate(now) + '-' + slot;\n        if (commute.lastNotified[slot] === notifyKey) return;\n        if (dueAlertWindow(dueTs, commute.advanceMinutes, now)) {\n          result.push({\n            id: 'commute-' + slot,\n            slot,\n            source: 'commute',\n            title: config.title,\n            content: config.note || (formatTime(dueTs) + ' 的通勤提醒'),\n            dueTs,\n            notifyKey\n          });\n        }\n      });\n    }\n  }\n  return result.sort((a, b) => a.dueTs - b.dueTs);\n}\n\nfunction shortTitle(text) {\n  return String(text || '小记提醒').replace(/\\s+/g, ' ').trim().slice(0, 30) || '小记提醒';\n}\n\nfunction buildPhoneCalendarEvent(note) {\n  const startTime = Math.floor(Number(note.remindAt) / 1000);\n  return {\n    title: shortTitle(note.title || note.content),\n    startTime,\n    endTime: startTime + 30 * 60,\n    allDay: false,\n    description: '来自有记可循的本机提醒，详情请在小程序内查看（正文不写入日历）。',\n    location: '',\n    alarm: true,\n    alarmOffset: Number(note.advanceMinutes || 0) * 60\n  };\n}\n\nfunction nextWeekdayAt(weekday, timeStr, fromTs) {\n  const [h, m] = timeStr.split(':').map(Number);\n  const base = new Date(fromTs);\n  let candidate = new Date(base.getFullYear(), base.getMonth(), base.getDate(), h, m, 0, 0);\n  let delta = (weekday - candidate.getDay() + 7) % 7;\n  candidate = new Date(candidate.getTime() + delta * 86400000);\n  if (candidate.getTime() <= fromTs) {\n    candidate = new Date(candidate.getTime() + 7 * 86400000);\n  }\n  return candidate.getTime();\n}\n\nfunction buildCommuteQueue(commute, slotName, fromTs = Date.now()) {\n  const slot = commute[slotName];\n  if (!slot || !slot.enabled || !isValidTime(slot.time)) return [];\n  return commute.days.slice().sort().map((weekday) => {\n    const occurrence = nextWeekdayAt(weekday, slot.time, fromTs);\n    const startTime = Math.floor(occurrence / 1000);\n    return {\n      key: `${slotName}-${weekday}`,\n      label: `每${weekdayShort(occurrence)} ${slot.time}`,\n      params: {\n        title: shortTitle(slot.title),\n        startTime,\n        endTime: startTime + 15 * 60,\n        allDay: false,\n        description: '有记可循 · 每周重复通勤提醒',\n        location: '',\n        alarm: true,\n        alarmOffset: Number(commute.advanceMinutes || 0) * 60,\n        repeatInterval: 'week'\n      }\n    };\n  });\n}\n\nmodule.exports = {\n  findDueReminders,\n  buildPhoneCalendarEvent,\n  nextWeekdayAt,\n  buildCommuteQueue\n};\n","pages/index/index":"const { getStore } = require('../../utils/store');\nconst { formatHeaderDate, greeting, formatTime, dayLabel, advanceLabel } = require('../../utils/date');\nconst { buildPhoneCalendarEvent } = require('../../utils/reminder');\n\nconst TAG_CLASS = { '生活': 'tag-life', '工作': 'tag-work', '灵感': 'tag-idea', '健康': 'tag-health', '重要': 'tag-important' };\nconst TAG_COLOR = { '生活': '#4CAF7D', '工作': '#5B8DEF', '灵感': '#E3A32E', '健康': '#3AA89C', '重要': '#E57462' };\nconst TYPE_LABEL = { note: '随手记', todo: '待办', event: '日程' };\nconst FILTERS = [\n  { key: 'all', label: '全部' },\n  { key: 'todo', label: '待办' },\n  { key: 'note', label: '随手记' },\n  { key: 'event', label: '日程' }\n];\n\nfunction handleCalendarError(err) {\n  const msg = (err && err.errMsg) || '';\n  if (msg.indexOf('cancel') >= 0) return;\n  if (msg.indexOf('auth') >= 0 || msg.indexOf('permission') >= 0) {\n    wx.showModal({\n      title: '需要日历写入权限',\n      content: '允许写入系统日历后，即使微信关闭，手机也能按时提醒你。',\n      confirmText: '去设置',\n      confirmColor: '#248A3D',\n      success: (res) => { if (res.confirm) wx.openSetting(); }\n    });\n  } else {\n    wx.showToast({ title: '写入日历未完成，请重试', icon: 'none' });\n  }\n}\n\nfunction decorate(note, now) {\n  const plainNote = note.type === 'note' && !note.title;\n  const rawTitle = note.title || note.content;\n  const rawBody = note.title ? note.content : '';\n  return Object.assign({}, note, {\n    typeLabel: TYPE_LABEL[note.type],\n    tagClass: TAG_CLASS[note.tag] || 'tag-life',\n    tagColor: TAG_COLOR[note.tag] || TAG_COLOR['生活'],\n    shortDate: dayLabel(note.updatedAt || note.createdAt, now),\n    plainNote,\n    safeId: String(note.id).replace(/[^a-zA-Z0-9_-]/g, '-'),\n    displayTitle: plainNote ? rawTitle.slice(0, 96) + (rawTitle.length > 96 ? '…' : '') : rawTitle.slice(0, 56) + (rawTitle.length > 56 ? '…' : ''),\n    bodyText: rawBody.length > 110 ? rawBody.slice(0, 110) + '…' : rawBody,\n    timeLabel: note.remindAt ? `${dayLabel(note.remindAt, now)} ${formatTime(note.remindAt)}` : '',\n    advanceText: advanceLabel(note.advanceMinutes),\n    overdue: Boolean(note.remindAt && note.remindAt < now && !note.done)\n  });\n}\n\nPage({\n  data: {\n    headerDate: '',\n    greetingText: '',\n    quickText: '',\n    quickType: 'note',\n    filters: FILTERS,\n    activeFilter: 'all',\n    filterIndex: 0,\n    searchText: '',\n    notes: [],\n    totalCount: 0,\n    todoSummary: '',\n    nextReminder: null,\n    enteringId: '',\n    leavingId: '',\n    swipeWidthPx: 75,\n    openRowId: '',\n    listSwitching: false\n  },\n\n  onLoad() {\n    const width = (wx.getSystemInfoSync && wx.getSystemInfoSync().windowWidth) || 375;\n    this.deleteWidthPx = (150 * width) / 750;\n    this._timers = [];\n    this._suppressTapUntil = 0;\n    this.setData({ swipeWidthPx: Math.round(this.deleteWidthPx) });\n  },\n\n  onUnload() {\n    (this._timers || []).forEach((t) => clearTimeout(t));\n    this._timers = [];\n  },\n\n  _later(fn, ms) {\n    const timer = setTimeout(fn, ms);\n    this._timers = this._timers || [];\n    this._timers.push(timer);\n    return timer;\n  },\n\n  _lightVibrate() {\n    if (!wx.vibrateShort) return;\n    try { wx.vibrateShort({ type: 'light', fail: () => {} }); } catch (e) {}\n  },\n\n  onSwipeRowState(params) {\n    const info = (params && params.id !== undefined) ? params : ((params && params.detail) || {});\n    if (!info.id) return;\n    if (info.moved) this._suppressTapUntil = Date.now() + 320;\n    const nextOpenId = info.open ? info.id : '';\n    if (nextOpenId !== this.data.openRowId) this.setData({ openRowId: nextOpenId });\n  },\n\n  onShow() {\n    const savedId = wx.getStorageSync('yiyu_last_saved_id');\n    if (savedId) {\n      wx.removeStorageSync('yiyu_last_saved_id');\n      const target = getStore().getNote(savedId);\n      if (target) {\n        if (this.data.activeFilter !== 'all' && this.data.activeFilter !== target.type) {\n          this.setData({ activeFilter: 'all', filterIndex: 0 });\n        }\n        this.refresh();\n        this.setData({ enteringId: target.id });\n        this._later(() => {\n          if (this.data.enteringId === target.id) this.setData({ enteringId: '' });\n        }, 560);\n        return;\n      }\n    }\n    this.refresh();\n  },\n\n  refresh() {\n    const store = getStore();\n    const now = Date.now();\n    const all = store.getNotes();\n    const activeFilter = this.data.activeFilter;\n    const keyword = this.data.searchText.trim().toLowerCase();\n\n    let list = all.filter((item) => {\n      if (activeFilter !== 'all' && item.type !== activeFilter) return false;\n      if (keyword && !(`${item.title} ${item.content} ${item.tag}`.toLowerCase().includes(keyword))) return false;\n      return true;\n    });\n\n    const todos = all.filter((item) => item.type === 'todo');\n    const todoDone = todos.filter((item) => item.done).length;\n    const upcoming = all\n      .filter((item) => item.remindAt && !item.done && item.remindAt >= now - 30 * 60000)\n      .sort((a, b) => a.remindAt - b.remindAt)[0];\n\n    this.setData({\n      headerDate: formatHeaderDate(now),\n      greetingText: greeting(now),\n      totalCount: all.length,\n      notes: list.map((item) => decorate(item, now)),\n      todoSummary: todos.length ? `共 ${todos.length} 件待办 · 已完成 ${todoDone} 件` : '',\n      nextReminder: upcoming ? decorate(upcoming, now) : null\n    });\n  },\n\n  onQuickInput(e) {\n    this.setData({ quickText: e.detail.value });\n  },\n\n  setQuickType(e) {\n    this.setData({ quickType: e.currentTarget.dataset.type });\n  },\n\n  submitQuick() {\n    const text = this.data.quickText.trim();\n    if (!text || this.data.leavingId) {\n      if (!text) wx.showToast({ title: '先写点什么吧', icon: 'none' });\n      return;\n    }\n    try {\n      const saved = getStore().saveNote({\n        type: this.data.quickType,\n        title: this.data.quickType === 'todo' ? text.slice(0, 60) : '',\n        content: this.data.quickType === 'todo' ? '' : text,\n        tag: '生活'\n      });\n      const patch = { openRowId: '', quickText: '', enteringId: saved.id };\n      if (this.data.activeFilter !== 'all' && this.data.activeFilter !== saved.type) {\n        patch.activeFilter = 'all';\n        patch.filterIndex = 0;\n      }\n      this.setData(patch);\n      this.refresh();\n      this._lightVibrate();\n      this._later(() => {\n        if (this.data.enteringId === saved.id) this.setData({ enteringId: '' });\n      }, 520);\n      wx.showToast({ title: '已记下', icon: 'none', duration: 1100 });\n    } catch (err) {\n      wx.showToast({ title: err.message, icon: 'none' });\n    }\n  },\n\n  openReminderFromQuick() {\n    const text = this.data.quickText.trim();\n    const query = text ? `?type=event&preset=${encodeURIComponent(text)}` : '?type=event';\n    wx.navigateTo({ url: '/pages/edit/edit' + query });\n  },\n\n  onSearchInput(e) {\n    this._closeAllSwipeRows();\n    this.setData({ searchText: e.detail.value, listSwitching: false });\n    this.refresh();\n  },\n\n  clearSearch() {\n    this._closeAllSwipeRows();\n    this.setData({ searchText: '' });\n    this.refresh();\n  },\n\n  switchFilter(e) {\n    const key = e.currentTarget.dataset.key;\n    const index = FILTERS.findIndex((f) => f.key === key);\n    if (key === this.data.activeFilter || this.data.leavingId) {\n      this._closeAllSwipeRows();\n      return;\n    }\n    const patch = {\n      activeFilter: key,\n      filterIndex: index < 0 ? 0 : index,\n      listSwitching: false,\n      openRowId: ''\n    };\n    this.setData(patch);\n    this.refresh();\n    this._later(() => {\n      if (this.data.activeFilter === key) this.setData({ listSwitching: true });\n    }, 30);\n    this._later(() => this.setData({ listSwitching: false }), 340);\n  },\n\n  openEditor(e) {\n    const id = e.currentTarget.dataset.id;\n    if (this.data.leavingId) return;\n    if (this.data.openRowId) {\n      this._closeAllSwipeRows();\n      return;\n    }\n    if (Date.now() < (this._suppressTapUntil || 0)) return;\n    wx.navigateTo({ url: '/pages/edit/edit?id=' + id });\n  },\n\n  openCreate() {\n    const type = this.data.activeFilter === 'all' ? 'note' : this.data.activeFilter;\n    wx.navigateTo({ url: '/pages/edit/edit?type=' + type });\n  },\n\n  goSchedule() {\n    wx.switchTab({ url: '/pages/schedule/schedule' });\n  },\n\n  onToggleTodo(e) {\n    const id = e.currentTarget.dataset.id;\n    if (this.data.leavingId) return;\n    this._lightVibrate();\n    this._closeAllSwipeRows();\n    const updated = getStore().toggleTodo(id);\n    this.refresh();\n    if (updated && updated.done && this.data.activeFilter === 'todo') {\n      this._later(() => this._playRowExit(id, null), 460);\n    }\n  },\n\n  _closeAllSwipeRows() {\n    if (this.data.openRowId) this.setData({ openRowId: '' });\n  },\n\n  _playRowExit(id, commit) {\n    if (!id || this.data.leavingId) return;\n    this._suppressTapUntil = Date.now() + 380;\n    this.setData({ leavingId: id, openRowId: '' });\n    this._later(() => {\n      if (commit) commit();\n      else getStore().removeNote(id);\n      this._lightVibrate();\n      this.setData({ leavingId: '' });\n      this.refresh();\n    }, 360);\n  },\n\n  confirmDeleteNote(id) {\n    if (!id || this.data.leavingId) return;\n    this._closeAllSwipeRows();\n    wx.showModal({\n      title: '删除这条记录？',\n      content: '只存在这台手机里的内容，删除后无法恢复。',\n      confirmText: '删除',\n      confirmColor: '#FF3B30',\n      success: (res) => {\n        if (res.confirm) this._playRowExit(id, null);\n      }\n    });\n  },\n\n  tapDeleteRow(e) {\n    this.confirmDeleteNote(e.currentTarget.dataset.id);\n  },\n\n  onMore(e) {\n    if (this.data.leavingId) return;\n    this._suppressTapUntil = 0;\n    const id = e.currentTarget.dataset.id;\n    const note = getStore().getNote(id);\n    if (!note) return;\n\n    const actions = [];\n    actions.push({ key: 'pin', label: note.pinned ? '取消置顶' : '置顶这条' });\n    if (note.type === 'todo') {\n      actions.push({ key: 'done', label: note.done ? '恢复为未完成' : '标记为已完成' });\n    }\n    if (note.remindAt) {\n      actions.push({ key: 'calendar', label: '同步到手机日历' });\n    }\n    actions.push({ key: 'delete', label: '删除' });\n\n    wx.showActionSheet({\n      itemList: actions.map((item) => item.label),\n      itemColor: '#27332B',\n      success: (res) => {\n        const selected = actions[res.tapIndex];\n        if (!selected) return;\n        this._closeAllSwipeRows();\n        if (selected.key === 'pin') {\n          getStore().togglePin(id);\n          this.setData({ enteringId: id });\n          this.refresh();\n          this._lightVibrate();\n          this._later(() => {\n            if (this.data.enteringId === id) this.setData({ enteringId: '' });\n          }, 520);\n        } else if (selected.key === 'done') {\n          getStore().toggleTodo(id);\n          this.refresh();\n        } else if (selected.key === 'calendar') {\n          this.syncCalendar(note);\n        } else if (selected.key === 'delete') {\n          this.confirmDeleteNote(id);\n        }\n      }\n    });\n  },\n\n  syncCalendar(note) {\n    if (!note.remindAt) return;\n    if (!wx.addPhoneCalendar) {\n      wx.showToast({ title: '当前微信版本过低，请升级后重试', icon: 'none' });\n      return;\n    }\n    const params = buildPhoneCalendarEvent(note);\n    wx.addPhoneCalendar(Object.assign({}, params, {\n      success: () => {\n        getStore().markCalendarSynced(note.id);\n        wx.showToast({ title: '已写入手机日历', icon: 'success' });\n      },\n      fail: (err) => handleCalendarError(err)\n    }));\n  }\n});\n","pages/schedule/schedule":"const { getStore } = require('../../utils/store');\nconst {\n  WEEKDAYS_SHORT,\n  ADVANCE_OPTIONS,\n  formatTime,\n  dayLabel,\n  advanceLabel,\n  startOfDay\n} = require('../../utils/date');\nconst { buildPhoneCalendarEvent, buildCommuteQueue } = require('../../utils/reminder');\n\nconst DAY_OPTIONS = [\n  { day: 1, label: '一' },\n  { day: 2, label: '二' },\n  { day: 3, label: '三' },\n  { day: 4, label: '四' },\n  { day: 5, label: '五' },\n  { day: 6, label: '六' },\n  { day: 0, label: '日' }\n];\n\nfunction handleCalendarError(err, onRetryHint) {\n  const msg = (err && err.errMsg) || '';\n  if (msg.indexOf('cancel') >= 0) {\n    wx.showToast({ title: '已取消本次日历确认', icon: 'none' });\n    return;\n  }\n  if (msg.indexOf('auth') >= 0 || msg.indexOf('permission') >= 0) {\n    wx.showModal({\n      title: '需要日历写入权限',\n      content: '允许后可将提醒写入手机系统日历，全程不会上传到本小程序的任何服务器。',\n      confirmText: '去设置',\n      confirmColor: '#248A3D',\n      success: (res) => { if (res.confirm) wx.openSetting(); }\n    });\n  } else if (onRetryHint) {\n    onRetryHint();\n  } else {\n    wx.showToast({ title: '写入日历未完成，请重试', icon: 'none' });\n  }\n}\n\nPage({\n  data: {\n    commute: null,\n    dayOptions: [],\n    advanceLabels: ADVANCE_OPTIONS.map((item) => item.label),\n    advanceIndex: 0,\n    guideExpanded: false,\n    scheduleTab: 'upcoming',\n    events: [],\n    upcomingCount: 0,\n    syncModal: {\n      visible: false,\n      items: [],\n      index: 0,\n      currentLabel: '',\n      currentTitle: '',\n      done: false,\n      syncing: false\n    }\n  },\n\n  onShow() {\n    this.refresh();\n  },\n\n  refresh() {\n    const store = getStore();\n    const now = Date.now();\n    const commute = store.getSettings().commute;\n    const dayOptions = DAY_OPTIONS.map((item) => Object.assign({}, item, {\n      active: commute.days.includes(item.day)\n    }));\n\n    const allEvents = store.getNotes().filter((item) => item.type === 'event' || item.remindAt);\n    const upcoming = allEvents.filter((item) => !item.done && (!item.remindAt || item.remindAt >= startOfDay(now)));\n    const source = this.data.scheduleTab === 'upcoming' ? upcoming : allEvents;\n    const sorted = source.slice().sort((a, b) => {\n      const ta = a.remindAt || Number.MAX_SAFE_INTEGER;\n      const tb = b.remindAt || Number.MAX_SAFE_INTEGER;\n      if (ta !== tb) return ta - tb;\n      return b.updatedAt - a.updatedAt;\n    });\n\n    this.setData({\n      commute,\n      dayOptions,\n      advanceIndex: ADVANCE_OPTIONS.findIndex((item) => item.value === commute.advanceMinutes),\n      upcomingCount: upcoming.length,\n      events: sorted.map((item) => {\n        const ts = item.remindAt;\n        const d = ts ? new Date(ts) : null;\n        return Object.assign({}, item, {\n          displayTitle: item.title || item.content.slice(0, 36),\n          dayText: ts ? dayLabel(ts, now) : '未设日期',\n          timeText: ts ? formatTime(ts) : '--:--',\n          monthDay: d ? `${d.getMonth() + 1}/${d.getDate()}` : '待定',\n          weekdayText: d ? WEEKDAYS_SHORT[d.getDay()] : '',\n          advanceText: advanceLabel(item.advanceMinutes),\n          overdue: Boolean(ts && ts < now && !item.done)\n        });\n      })\n    });\n  },\n\n  toggleGuide() {\n    this.setData({ guideExpanded: !this.data.guideExpanded });\n  },\n\n  onSlotSwitch(e) {\n    const slot = e.currentTarget.dataset.slot;\n    getStore().updateSlot(slot, { enabled: e.detail.value });\n    this.refresh();\n  },\n\n  onSlotTime(e) {\n    const slot = e.currentTarget.dataset.slot;\n    getStore().updateSlot(slot, { time: e.detail.value });\n    this.refresh();\n  },\n\n  onSlotNote(e) {\n    const slot = e.currentTarget.dataset.slot;\n    getStore().updateSlot(slot, { note: e.detail.value });\n  },\n\n  onAdvanceChange(e) {\n    const option = ADVANCE_OPTIONS[Number(e.detail.value)];\n    if (!option) return;\n    getStore().updateCommute({ advanceMinutes: option.value });\n    this.refresh();\n  },\n\n  onToggleDay(e) {\n    const day = Number(e.currentTarget.dataset.day);\n    const commute = this.data.commute;\n    let days = commute.days.includes(day) ? commute.days.filter((d) => d !== day) : commute.days.concat(day).sort();\n    if (!days.length) {\n      wx.showToast({ title: '至少保留一天重复', icon: 'none' });\n      return;\n    }\n    days = days.map(Number);\n    getStore().updateCommute({ days });\n    this.refresh();\n  },\n\n  switchScheduleTab(e) {\n    this.setData({ scheduleTab: e.currentTarget.dataset.tab });\n    this.refresh();\n  },\n\n  createEvent() {\n    wx.navigateTo({ url: '/pages/edit/edit?type=event' });\n  },\n\n  openEdit(e) {\n    wx.navigateTo({ url: '/pages/edit/edit?id=' + e.currentTarget.dataset.id });\n  },\n\n  onToggleDone(e) {\n    getStore().toggleTodo(e.currentTarget.dataset.id);\n    this.refresh();\n  },\n\n  onSyncEvent(e) {\n    const note = getStore().getNote(e.currentTarget.dataset.id);\n    if (!note) return;\n    if (!note.remindAt) {\n      wx.navigateTo({ url: '/pages/edit/edit?id=' + note.id });\n      wx.showToast({ title: '请先设置提醒时间', icon: 'none' });\n      return;\n    }\n    if (!wx.addPhoneCalendar) {\n      wx.showToast({ title: '当前微信版本过低，请升级', icon: 'none' });\n      return;\n    }\n    wx.addPhoneCalendar(Object.assign(buildPhoneCalendarEvent(note), {\n      success: () => {\n        getStore().markCalendarSynced(note.id);\n        wx.showToast({ title: '已写入手机日历', icon: 'success' });\n        this.refresh();\n      },\n      fail: (err) => handleCalendarError(err)\n    }));\n  },\n\n  startCommuteSync(e) {\n    const slotName = e.currentTarget.dataset.slot;\n    const commute = getStore().getSettings().commute;\n    const items = buildCommuteQueue(commute, slotName);\n    if (!items.length) {\n      wx.showToast({ title: '请先开启这个提醒', icon: 'none' });\n      return;\n    }\n    this.openSyncModal(items);\n  },\n\n  openSyncModal(items) {\n    this.setData({\n      syncModal: {\n        visible: true,\n        items,\n        index: 0,\n        currentLabel: items[0].label,\n        currentTitle: items[0].params.title,\n        done: false,\n        syncing: false\n      }\n    });\n  },\n\n  closeSyncModal() {\n    if (this.data.syncModal.syncing) return;\n    this.setData({ 'syncModal.visible': false });\n  },\n\n  skipSyncItem() {\n    const modal = this.data.syncModal;\n    this.advanceSyncModal(modal.index + 1);\n  },\n\n  advanceSyncModal(nextIndex) {\n    const modal = this.data.syncModal;\n    const done = nextIndex >= modal.items.length;\n    this.setData({\n      'syncModal.index': nextIndex,\n      'syncModal.done': done,\n      'syncModal.syncing': false,\n      'syncModal.currentLabel': done ? '' : modal.items[nextIndex].label,\n      'syncModal.currentTitle': done ? '' : modal.items[nextIndex].params.title\n    });\n    if (done) {\n      getStore().markCalendarSynced();\n      this.refresh();\n    }\n  },\n\n  addCurrentCalendarItem() {\n    const modal = this.data.syncModal;\n    if (modal.syncing || modal.done) return;\n    const item = modal.items[modal.index];\n    if (!item || !wx.addPhoneRepeatCalendar) {\n      wx.showToast({ title: '当前微信版本过低，请升级', icon: 'none' });\n      return;\n    }\n    this.setData({ 'syncModal.syncing': true });\n    wx.addPhoneRepeatCalendar(Object.assign({}, item.params, {\n      success: () => {\n        this.advanceSyncModal(modal.index + 1);\n      },\n      fail: (err) => {\n        this.setData({ 'syncModal.syncing': false });\n        handleCalendarError(err);\n      }\n    }));\n  },\n\n  finishSyncModal() {\n    this.setData({ 'syncModal.visible': false });\n  },\n\n  noop() {}\n});\n","pages/settings/settings":"const { getStore } = require('../../utils/store');\n\nconst FAQS = [\n  {\n    q: '数据存在哪里，会被上传吗？',\n    a: '所有笔记和设置都保存在微信为本小程序分配的本地缓存空间（Storage）中，按微信用户和小程序隔离，其他小程序无法读取。代码中没有任何网络上传接口、统计 SDK 或广告插件。'\n  },\n  {\n    q: '为什么后台提醒依赖手机系统日历？',\n    a: '微信小程序被关闭后不能自行弹窗推送。微信订阅消息虽然能推送，但必须通过服务器发送，不适合“零云端、纯私密”。系统日历由手机本机直接通知，最契合本机隐私路线。'\n  },\n  {\n    q: '卸载小程序或清理微信数据会怎样？',\n    a: '本小程序内的记录会随微信数据清理而删除，不会自动同步到新手机。请定期使用“导出备份”。已写入系统日历的事件属于手机日历，清理小程序缓存不会删除它们。'\n  },\n  {\n    q: '适合保存银行卡密码吗？',\n    a: '不建议。本机存储隔离能防止其他小程序读取，但不是带独立密码的加密保险箱。请勿在本应用中存放支付密码、身份证密码等高度敏感凭据。'\n  }\n];\n\nPage({\n  data: {\n    noteCount: 0,\n    todoPending: 0,\n    usedKB: 0,\n    usagePercent: 0,\n    calendarAuthText: '写入时询问',\n    faqs: FAQS.map((item) => Object.assign({}, item, { open: false })),\n    exportModal: { visible: false, jsonSize: 0 },\n    importModal: { visible: false, text: '', mode: 'merge' },\n    privacyModal: false\n  },\n\n  onShow() {\n    this.refresh();\n    this.loadCalendarAuth();\n  },\n\n  refresh() {\n    const store = getStore();\n    const notes = store.getNotes();\n    const storage = store.getStorageInfo();\n    const percent = storage.usedKB > 0 ? Math.max(1, Math.min(100, Math.round((storage.usedKB / storage.limitKB) * 100))) : 0;\n    this.setData({\n      noteCount: notes.length,\n      todoPending: notes.filter((n) => n.type === 'todo' && !n.done).length,\n      usedKB: storage.usedKB,\n      usagePercent: percent\n    });\n  },\n\n  loadCalendarAuth() {\n    if (!wx.getSetting) return;\n    wx.getSetting({\n      success: (res) => {\n        const value = res.authSetting && res.authSetting['scope.addPhoneCalendar'];\n        this.setData({\n          calendarAuthText: value === true ? '已允许' : value === false ? '已拒绝' : '写入时询问'\n        });\n      }\n    });\n  },\n\n  openCalendarSetting() {\n    wx.openSetting({\n      success: () => this.loadCalendarAuth()\n    });\n  },\n\n  toggleFaq(e) {\n    const index = Number(e.currentTarget.dataset.index);\n    const faqs = this.data.faqs.map((item, i) => Object.assign({}, item, { open: i === index ? !item.open : item.open }));\n    this.setData({ faqs });\n  },\n\n  openExportModal() {\n    const json = getStore().exportBackup();\n    const bytes = unescape(encodeURIComponent(json)).length;\n    this.setData({ exportModal: { visible: true, jsonSize: Math.max(1, Math.ceil(bytes / 1024)) } });\n  },\n\n  closeExportModal() {\n    this.setData({ 'exportModal.visible': false });\n  },\n\n  copyJsonBackup() {\n    const data = getStore().exportBackup();\n    wx.setClipboardData({\n      data,\n      success: () => {\n        this.setData({ 'exportModal.visible': false });\n        wx.showModal({\n          title: '已复制备份',\n          content: '请把剪贴板内容粘贴到手机本地备忘录或文件里妥善保存。换机或清理缓存后可随时粘贴导入。',\n          showCancel: false,\n          confirmText: '知道了',\n          confirmColor: '#248A3D'\n        });\n      },\n      fail: () => wx.showToast({ title: '复制失败，请重试', icon: 'none' })\n    });\n  },\n\n  copyPlainText() {\n    wx.setClipboardData({\n      data: getStore().exportPlainText(),\n      success: () => {\n        this.setData({ 'exportModal.visible': false });\n        wx.showToast({ title: '纯文本已复制', icon: 'success' });\n      }\n    });\n  },\n\n  openImportModal() {\n    this.setData({ importModal: { visible: true, text: '', mode: 'merge' } });\n  },\n\n  closeImportModal() {\n    this.setData({ 'importModal.visible': false });\n  },\n\n  onImportText(e) {\n    this.setData({ 'importModal.text': e.detail.value });\n  },\n\n  setImportMode(e) {\n    this.setData({ 'importModal.mode': e.currentTarget.dataset.mode });\n  },\n\n  submitImport() {\n    const modal = this.data.importModal;\n    const doImport = () => {\n      try {\n        const count = getStore().importBackup(modal.text, modal.mode);\n        this.setData({ 'importModal.visible': false });\n        this.refresh();\n        wx.showModal({\n          title: '导入完成',\n          content: `本机当前共有 ${count} 条记录。`,\n          showCancel: false,\n          confirmText: '好的',\n          confirmColor: '#248A3D'\n        });\n      } catch (err) {\n        wx.showToast({ title: err.message, icon: 'none' });\n      }\n    };\n\n    if (modal.mode === 'replace') {\n      wx.showModal({\n        title: '确认用备份覆盖当前记录？',\n        content: '覆盖后，当前手机里不在备份中的记录会被替换掉。',\n        confirmText: '确认覆盖',\n        confirmColor: '#C86E60',\n        success: (res) => { if (res.confirm) doImport(); }\n      });\n    } else {\n      doImport();\n    }\n  },\n\n  openPrivacyModal() {\n    this.setData({ privacyModal: true });\n  },\n\n  closePrivacyModal() {\n    this.setData({ privacyModal: false });\n  },\n\n  clearAllData() {\n    wx.showModal({\n      title: '清空本机全部数据？',\n      content: '将删除本小程序中的所有记事与通勤设置，此操作不可恢复。建议先导出备份。系统日历中已添加的事件不受影响。',\n      confirmText: '确认清空',\n      confirmColor: '#C86E60',\n      success: (res) => {\n        if (res.confirm) {\n          getStore().clearAll();\n          this.refresh();\n          wx.showToast({ title: '已清空本机数据', icon: 'success' });\n        }\n      }\n    });\n  },\n\n  noop() {}\n});\n","pages/edit/edit":"const { getStore, TAGS } = require('../../utils/store');\nconst { fromDateAndTime, formatDate, formatTime, ADVANCE_OPTIONS } = require('../../utils/date');\nconst { buildPhoneCalendarEvent } = require('../../utils/reminder');\n\nconst TAG_PLACEHOLDERS = {\n  note: '标题（可不填）',\n  todo: '要完成什么？',\n  event: '日程名称，如：周五体检'\n};\n\nconst TAG_CLASS = { '生活': 'tag-life', '工作': 'tag-work', '灵感': 'tag-idea', '健康': 'tag-health', '重要': 'tag-important' };\nconst TYPES = [\n  { key: 'note', label: '随手记' },\n  { key: 'todo', label: '待办' },\n  { key: 'event', label: '日程提醒' }\n];\nconst TONES = [\n  { key: 'plain', label: '米白' },\n  { key: 'mint', label: '嫩芽' },\n  { key: 'cream', label: '奶油' },\n  { key: 'peach', label: '桃粉' }\n];\n\nfunction defaultReminderDate() {\n  const d = new Date();\n  return formatDate(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 9, 0).getTime());\n}\n\nPage({\n  data: {\n    isEdit: false,\n    types: TYPES,\n    tags: [],\n    tones: TONES,\n    advances: ADVANCE_OPTIONS,\n    titlePlaceholder: TAG_PLACEHOLDERS.note,\n    form: {\n      id: '',\n      type: 'note',\n      title: '',\n      content: '',\n      tag: '生活',\n      tone: 'plain',\n      pinned: false,\n      done: false,\n      advanceMinutes: 0\n    },\n    hasReminder: false,\n    remindDate: '',\n    remindTime: '09:00',\n    calendarSyncedAt: 0,\n    updatedAtText: '',\n    saving: false\n  },\n\n  onLoad(options = {}) {\n    const store = getStore();\n    let remindDate = defaultReminderDate();\n    let remindTime = '09:00';\n    const hasReminder = options.type === 'event';\n\n    if (options.id) {\n      const note = store.getNote(options.id);\n      if (!note) {\n        wx.showToast({ title: '这条记录不存在', icon: 'none' });\n        setTimeout(() => wx.navigateBack(), 500);\n        return;\n      }\n      const ts = note.remindAt || new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate() + 1, 9).getTime();\n      if (note.remindAt) {\n        remindDate = formatDate(note.remindAt);\n        remindTime = formatTime(note.remindAt);\n      }\n      this.setData({\n        isEdit: true,\n        form: {\n          id: note.id,\n          type: note.type,\n          title: note.title,\n          content: note.content,\n          tag: note.tag,\n          tone: note.tone,\n          pinned: note.pinned,\n          done: note.done,\n          advanceMinutes: note.advanceMinutes\n        },\n        hasReminder: Boolean(note.remindAt),\n        remindDate,\n        remindTime,\n        calendarSyncedAt: note.calendarSyncedAt,\n        updatedAtText: formatDate(note.updatedAt) + ' ' + formatTime(note.updatedAt),\n        titlePlaceholder: TAG_PLACEHOLDERS[note.type]\n      });\n      wx.setNavigationBarTitle({ title: '编辑小事' });\n    } else {\n      const type = ['note', 'todo', 'event'].includes(options.type) ? options.type : 'note';\n      const preset = options.preset ? decodeURIComponent(options.preset) : '';\n      const initialForm = Object.assign({}, this.data.form, { type });\n      if (type === 'note' && preset) initialForm.content = preset;\n      if (type === 'event' && preset) initialForm.title = preset;\n      this.setData({\n        form: initialForm,\n        hasReminder: type === 'event' || hasReminder,\n        remindDate,\n        remindTime,\n        titlePlaceholder: TAG_PLACEHOLDERS[type]\n      });\n    }\n    this.buildTags();\n  },\n\n  buildTags() {\n    const tags = TAGS.map((name) => ({ name, cls: TAG_CLASS[name] || 'tag-life' }));\n    this.setData({ tags });\n  },\n\n  setType(e) {\n    const type = e.currentTarget.dataset.type;\n    const patch = {\n      'form.type': type,\n      titlePlaceholder: TAG_PLACEHOLDERS[type]\n    };\n    if (type === 'event' && !this.data.hasReminder) {\n      patch.hasReminder = true;\n      if (!this.data.remindDate) patch.remindDate = defaultReminderDate();\n    }\n    this.setData(patch);\n  },\n\n  onFieldInput(e) {\n    const field = e.currentTarget.dataset.field;\n    this.setData({ ['form.' + field]: e.detail.value });\n  },\n\n  setTag(e) {\n    this.setData({ 'form.tag': e.currentTarget.dataset.tag });\n  },\n\n  setTone(e) {\n    this.setData({ 'form.tone': e.currentTarget.dataset.tone });\n  },\n\n  onPinChange(e) {\n    this.setData({ 'form.pinned': e.detail.value });\n  },\n\n  onReminderChange(e) {\n    const enabled = e.detail.value;\n    const patch = { hasReminder: enabled };\n    if (enabled && !this.data.remindDate) {\n      patch.remindDate = defaultReminderDate();\n      patch.remindTime = '09:00';\n    }\n    this.setData(patch);\n  },\n\n  onDateChange(e) {\n    this.setData({ remindDate: e.detail.value });\n  },\n\n  onTimeChange(e) {\n    this.setData({ remindTime: e.detail.value });\n  },\n\n  setAdvance(e) {\n    this.setData({ 'form.advanceMinutes': Number(e.currentTarget.dataset.value) });\n  },\n\n  buildDraft() {\n    let remindAt = null;\n    if (this.data.hasReminder) {\n      remindAt = fromDateAndTime(this.data.remindDate, this.data.remindTime);\n      if (!Number.isFinite(remindAt)) throw new Error('请选择有效的提醒日期和时间');\n    }\n    return Object.assign({}, this.data.form, {\n      id: this.data.form.id || undefined,\n      remindAt\n    });\n  },\n\n  saveNote(silent) {\n    try {\n      const draft = this.buildDraft();\n      const saved = getStore().saveNote(draft);\n      wx.setStorageSync('yiyu_last_saved_id', saved.id);\n      this.setData({ 'form.id': saved.id, isEdit: true });\n      if (!silent) {\n        this.setData({ saving: true });\n        wx.showToast({ title: '已存到本机', icon: 'success' });\n        this.goBack();\n      }\n      return saved;\n    } catch (err) {\n      this.setData({ saving: false });\n      wx.showToast({ title: err.message, icon: 'none' });\n      return null;\n    }\n  },\n\n  saveAndBack() {\n    if (this.data.saving) return;\n    this.saveNote(false);\n  },\n\n  saveAndWriteCalendar() {\n    if (this.data.saving) return;\n    if (!this.data.hasReminder) {\n      wx.showToast({ title: '请先开启时间提醒', icon: 'none' });\n      return;\n    }\n    if (!wx.addPhoneCalendar) {\n      wx.showToast({ title: '当前微信版本过低，请升级', icon: 'none' });\n      return;\n    }\n    const saved = this.saveNote(true);\n    if (!saved) return;\n    this.setData({ saving: true });\n    wx.addPhoneCalendar(Object.assign(buildPhoneCalendarEvent(saved), {\n      success: () => {\n        this.setData({ saving: false, calendarSyncedAt: Date.now() });\n        getStore().markCalendarSynced(saved.id);\n        wx.showModal({\n          title: '已保存并写入手机日历',\n          content: '系统日历将负责到点提醒，微信关闭也能收到。',\n          showCancel: false,\n          confirmText: '返回',\n          confirmColor: '#248A3D',\n          success: () => this.goBack()\n        });\n      },\n      fail: (err) => {\n        this.setData({ saving: false });\n        const msg = (err && err.errMsg) || '';\n        if (msg.indexOf('cancel') >= 0) {\n          wx.showModal({\n            title: '记录已保存在本机',\n            content: '你取消了日历写入，也可以稍后在提醒页再写入。',\n            confirmText: '返回',\n            cancelText: '继续编辑',\n            confirmColor: '#248A3D',\n            success: (res) => { if (res.confirm) this.goBack(); }\n          });\n        } else if (msg.indexOf('auth') >= 0 || msg.indexOf('permission') >= 0) {\n          wx.showModal({\n            title: '记录已保存，需开启日历权限',\n            content: '允许系统日历权限后，才能写入本地提醒。',\n            confirmText: '去设置',\n            cancelText: '知道了',\n            confirmColor: '#248A3D',\n            success: (res) => { if (res.confirm) wx.openSetting(); }\n          });\n        } else {\n          wx.showToast({ title: '记录已保存，日历写入未完成', icon: 'none' });\n        }\n      }\n    }));\n  },\n\n  goBack() {\n    wx.navigateBack({\n      delta: 1,\n      fail: () => wx.switchTab({ url: '/pages/index/index' })\n    });\n  },\n\n  removeNote() {\n    const id = this.data.form.id;\n    if (!id) return;\n    wx.showModal({\n      title: '确认删除这条记录？',\n      content: '本机数据删除后无法恢复。',\n      confirmText: '删除',\n      confirmColor: '#C86E60',\n      success: (res) => {\n        if (res.confirm) {\n          getStore().removeNote(id);\n          this.goBack();\n        }\n      }\n    });\n  }\n});\n"};
+const TEMPLATES = {"pages/index/index":{"tag":"root","attrs":{},"children":[{"tag":"wxs","attrs":{"module":"swipe","src":"./swipe.wxs"},"children":[]},{"tag":"view","attrs":{"class":"container index-page"},"children":[{"tag":"view","attrs":{"class":"hero-head"},"children":[{"tag":"view","attrs":{"class":"date-eyebrow"},"children":["{{headerDate}}"]},{"tag":"view","attrs":{"class":"brand-row"},"children":[{"tag":"view","attrs":{"class":"brand-title"},"children":["有记可循"]},{"tag":"view","attrs":{"class":"local-badge"},"children":[{"tag":"image","attrs":{"src":"/assets/icons/shield.svg","mode":"aspectFit"},"children":[]},{"tag":"text","attrs":{},"children":["仅存本机"]}]}]},{"tag":"view","attrs":{"class":"hero-sub"},"children":["{{greetingText}} · 所有内容不出手机"]}]},{"tag":"view","attrs":{"class":"quick-card"},"children":[{"tag":"textarea","attrs":{"class":"quick-textarea","value":"{{quickText}}","bindinput":"onQuickInput","placeholder":"此刻想记下什么？","placeholder-class":"placeholder","auto-height":true,"maxlength":"500"},"children":[]},{"tag":"view","attrs":{"class":"quick-footer"},"children":[{"tag":"view","attrs":{"class":"quick-types"},"children":[{"tag":"view","attrs":{"class":"quick-type {{quickType === 'note' ? 'active' : ''}}","data-type":"note","bindtap":"setQuickType"},"children":["随手记"]},{"tag":"view","attrs":{"class":"quick-type {{quickType === 'todo' ? 'active' : ''}}","data-type":"todo","bindtap":"setQuickType"},"children":["待办"]}]},{"tag":"view","attrs":{"class":"quick-actions"},"children":[{"tag":"view","attrs":{"class":"quick-remind","bindtap":"openReminderFromQuick","hover-class":"icon-press","aria-label":"添加带提醒的事项"},"children":[{"tag":"image","attrs":{"src":"/assets/icons/clock.svg","mode":"aspectFit"},"children":[]}]},{"tag":"view","attrs":{"class":"submit-quick pill-btn btn-primary","bindtap":"submitQuick","hover-class":"pill-btn-active"},"children":["记下"]}]}]}]},{"tag":"view","attrs":{"wx:if":"{{nextReminder}}","class":"next-strip","bindtap":"goSchedule","hover-class":"press-dim"},"children":[{"tag":"view","attrs":{"class":"next-bell"},"children":[{"tag":"image","attrs":{"src":"/assets/icons/bell.svg","mode":"aspectFit"},"children":[]}]},{"tag":"view","attrs":{"class":"next-line"},"children":[{"tag":"text","attrs":{"class":"next-time"},"children":["{{nextReminder.timeLabel}}"]},{"tag":"text","attrs":{"class":"next-sep"},"children":["·"]},{"tag":"text","attrs":{"class":"next-name"},"children":["{{nextReminder.displayTitle}}"]}]},{"tag":"image","attrs":{"class":"icon-sm next-arrow","src":"/assets/icons/chevron.svg","mode":"aspectFit"},"children":[]}]},{"tag":"view","attrs":{"class":"search-bar"},"children":[{"tag":"image","attrs":{"class":"search-icon","src":"/assets/icons/search.svg","mode":"aspectFit"},"children":[]},{"tag":"input","attrs":{"class":"search-input","value":"{{searchText}}","bindinput":"onSearchInput","placeholder":"搜索小事、关键词或标签","placeholder-class":"placeholder"},"children":[]},{"tag":"image","attrs":{"wx:if":"{{searchText}}","class":"search-clear","src":"/assets/icons/close.svg","mode":"aspectFit","bindtap":"clearSearch"},"children":[]}]},{"tag":"view","attrs":{"class":"filter-chips"},"children":[{"tag":"view","attrs":{"wx:for":"{{filters}}","wx:key":"key","class":"filter-chip {{activeFilter === item.key ? 'active' : ''}}","data-key":"{{item.key}}","bindtap":"switchFilter"},"children":["{{item.label}}"]}]},{"tag":"view","attrs":{"class":"list-meta-row"},"children":[{"tag":"text","attrs":{"class":"list-meta"},"children":["{{activeFilter === 'todo' && todoSummary ? todoSummary : '共 ' + notes.length + ' 条记录'}}"]},{"tag":"text","attrs":{"class":"list-hint"},"children":["左滑可删除"]}]},{"tag":"view","attrs":{"wx:if":"{{!notes.length}}","class":"empty-box anim-fade-in"},"children":[{"tag":"view","attrs":{"class":"empty-illustration"},"children":[{"tag":"image","attrs":{"src":"/assets/icons/leaf.svg","mode":"aspectFit"},"children":[]}]},{"tag":"view","attrs":{"class":"empty-title"},"children":["{{totalCount ? '没有找到匹配的小事' : '这里还很安静'}}"]},{"tag":"view","attrs":{"class":"empty-desc"},"children":["{{totalCount ? '换个关键词或筛选条件试试' : '写下第一条小事吧，内容只留在你的手机里'}}"]}]},{"tag":"view","attrs":{"class":"notes-list {{listSwitching ? 'list-switch-anim' : ''}}","swipeopen":"{{openRowId}}","change:swipeopen":"{{swipe.openChanged}}"},"children":[{"tag":"view","attrs":{"wx:for":"{{notes}}","wx:key":"id","class":"note-row {{leavingId === item.id ? 'is-leaving' : ''}} {{enteringId === item.id ? 'is-entering' : ''}}","data-id":"{{item.id}}"},"children":[{"tag":"view","attrs":{"class":"swipe-delete swipe-del-{{item.safeId}}","data-id":"{{item.id}}","data-maxw":"{{swipeWidthPx}}","style":"transform: translate3d({{swipeWidthPx}}px, 0, 0); width: {{swipeWidthPx}}px;","catchtap":"tapDeleteRow","aria-label":"左滑删除"},"children":[{"tag":"image","attrs":{"src":"/assets/icons/trash-white.svg","mode":"aspectFit"},"children":[]},{"tag":"text","attrs":{},"children":["删除"]}]},{"tag":"view","attrs":{"class":"note-card swipe-card-{{item.safeId}} tone-{{item.tone}} {{item.done ? 'is-done' : ''}}","data-id":"{{item.id}}","data-maxw":"{{swipeWidthPx}}","data-open":"{{openRowId === item.id}}","bindtouchstart":"{{swipe.touchstart}}","bindtouchmove":"{{swipe.touchmove}}","bindtouchend":"{{swipe.touchend}}","bindtouchcancel":"{{swipe.touchend}}","bindtap":"openEditor","hover-class":"{{openRowId ? '' : 'card-hover'}}"},"children":[{"tag":"view","attrs":{"class":"note-head"},"children":[{"tag":"view","attrs":{"class":"tag-inline"},"children":[{"tag":"view","attrs":{"class":"tag-dot","style":"background-color: {{item.tagColor}};"},"children":[]},{"tag":"text","attrs":{"class":"tag-name"},"children":["{{item.tag}}"]},{"tag":"image","attrs":{"wx:if":"{{item.pinned}}","class":"pin-icon","src":"/assets/icons/pin-active.svg","mode":"aspectFit"},"children":[]}]},{"tag":"view","attrs":{"class":"head-right"},"children":[{"tag":"text","attrs":{"class":"date-text"},"children":["{{item.shortDate}}"]},{"tag":"view","attrs":{"class":"more-btn","catchtap":"onMore","data-id":"{{item.id}}","data-gesture-ignore":"1","aria-label":"更多操作"},"children":[{"tag":"image","attrs":{"src":"/assets/icons/more.svg","data-gesture-ignore":"1","mode":"aspectFit"},"children":[]}]}]}]},{"tag":"view","attrs":{"class":"note-main"},"children":[{"tag":"view","attrs":{"wx:if":"{{item.type === 'todo'}}","class":"check-box {{item.done ? 'checked' : ''}}","catchtap":"onToggleTodo","data-id":"{{item.id}}","data-gesture-ignore":"1"},"children":[{"tag":"image","attrs":{"wx:if":"{{item.done}}","src":"/assets/icons/check.svg","data-gesture-ignore":"1","mode":"aspectFit"},"children":[]}]},{"tag":"view","attrs":{"class":"note-text"},"children":[{"tag":"view","attrs":{"class":"note-title {{item.plainNote ? 'plain-note-text' : ''}}"},"children":[{"tag":"text","attrs":{"class":"strike-text"},"children":["{{item.displayTitle}}"]}]},{"tag":"view","attrs":{"wx:if":"{{item.bodyText}}","class":"note-body"},"children":["{{item.bodyText}}"]}]}]},{"tag":"view","attrs":{"wx:if":"{{item.remindAt}}","class":"note-foot {{item.type === 'todo' ? 'todo-indent' : ''}}"},"children":[{"tag":"view","attrs":{"class":"remind-pill {{item.overdue ? 'overdue' : ''}}"},"children":[{"tag":"image","attrs":{"src":"/assets/icons/clock.svg","mode":"aspectFit"},"children":[]},{"tag":"text","attrs":{},"children":["{{item.timeLabel}} · {{item.advanceText}}"]}]}]}]}]}]},{"tag":"view","attrs":{"class":"fab","bindtap":"openCreate","hover-class":"fab-hover","aria-label":"新建记录"},"children":[{"tag":"image","attrs":{"src":"/assets/icons/plus.svg","mode":"aspectFit"},"children":[]}]},{"tag":"view","attrs":{"class":"tab-spacer"},"children":[]}]}]},"pages/schedule/schedule":{"tag":"root","attrs":{},"children":[{"tag":"view","attrs":{"class":"container schedule-page"},"children":[{"tag":"view","attrs":{"class":"page-head"},"children":[{"tag":"view","attrs":{"class":"page-title"},"children":["重要时刻，轻轻提醒"]},{"tag":"view","attrs":{"class":"page-desc"},"children":["通勤日常与特别的日子，都不必全靠记性。"]}]},{"tag":"view","attrs":{"class":"guide-card"},"children":[{"tag":"view","attrs":{"class":"guide-head","bindtap":"toggleGuide"},"children":[{"tag":"view","attrs":{"class":"guide-icon"},"children":[{"tag":"image","attrs":{"src":"/assets/icons/info.svg","mode":"aspectFit"},"children":[]}]},{"tag":"view","attrs":{"class":"guide-head-copy"},"children":[{"tag":"view","attrs":{"class":"guide-title"},"children":["纯本机也能按时收到提醒"]},{"tag":"view","attrs":{"class":"guide-sub"},"children":["写入手机系统日历，微信关闭也不错过"]}]},{"tag":"text","attrs":{"class":"guide-toggle"},"children":["{{guideExpanded ? '收起' : '详情'}}"]}]},{"tag":"view","attrs":{"wx:if":"{{guideExpanded}}","class":"guide-detail"},"children":[{"tag":"view","attrs":{},"children":["1. 小程序在打开时会主动检查到期的提醒。"]},{"tag":"view","attrs":{},"children":["2. 微信小程序被完全关闭后无法自己弹窗；点下方「写入日历」后，由手机自带日历负责系统通知，不经过我们的服务器。"]},{"tag":"view","attrs":{},"children":["3. 日历事件只写入标题、时间和提前提醒量，不写入备注正文。"]},{"tag":"view","attrs":{},"children":["4. 若修改了重复星期或时间，请先在手机日历里删除旧的重复事件再重新写入，避免重复提醒。"]}]}]},{"tag":"view","attrs":{"class":"section-header"},"children":[{"tag":"text","attrs":{"class":"section-title"},"children":["上下班提醒"]},{"tag":"picker","attrs":{"mode":"selector","range":"{{advanceLabels}}","value":"{{advanceIndex}}","bindchange":"onAdvanceChange"},"children":[{"tag":"view","attrs":{"class":"advance-select"},"children":["{{advanceLabels[advanceIndex]}}"]}]}]},{"tag":"view","attrs":{"class":"days-card card"},"children":[{"tag":"view","attrs":{"class":"days-label"},"children":["重复日期"]},{"tag":"view","attrs":{"class":"days-row"},"children":[{"tag":"view","attrs":{"wx:for":"{{dayOptions}}","wx:key":"day","class":"day-chip {{item.active ? 'active' : ''}}","data-day":"{{item.day}}","bindtap":"onToggleDay"},"children":["{{item.label}}"]}]}]},{"tag":"view","attrs":{"wx:if":"{{commute}}","class":"commute-card card morning-card"},"children":[{"tag":"view","attrs":{"class":"commute-head"},"children":[{"tag":"view","attrs":{"class":"commute-badge sun-badge"},"children":[{"tag":"image","attrs":{"src":"/assets/icons/sun.svg","mode":"aspectFit"},"children":[]}]},{"tag":"view","attrs":{"class":"commute-title-box"},"children":[{"tag":"view","attrs":{"class":"commute-title"},"children":["{{commute.morning.title}}"]},{"tag":"view","attrs":{"class":"commute-sub"},"children":["清晨出发 · 开启新一天"]}]},{"tag":"switch","attrs":{"checked":"{{commute.morning.enabled}}","color":"#34C759","data-slot":"morning","bindchange":"onSlotSwitch"},"children":[]}]},{"tag":"view","attrs":{"class":"commute-time-row"},"children":[{"tag":"picker","attrs":{"mode":"time","value":"{{commute.morning.time}}","data-slot":"morning","bindchange":"onSlotTime"},"children":[{"tag":"view","attrs":{"class":"time-display"},"children":["{{commute.morning.time}}"]}]},{"tag":"view","attrs":{"class":"time-tip"},"children":["点击时间可修改"]}]},{"tag":"view","attrs":{"class":"commute-note-row"},"children":[{"tag":"input","attrs":{"class":"commute-note-input","value":"{{commute.morning.note}}","placeholder":"写句给自己的提醒…","placeholder-class":"placeholder","data-slot":"morning","bindblur":"onSlotNote","maxlength":"80"},"children":[]},{"tag":"view","attrs":{"class":"sync-btn pill-btn btn-soft","data-slot":"morning","bindtap":"startCommuteSync","hover-class":"pill-btn-active"},"children":[{"tag":"image","attrs":{"src":"/assets/icons/calendar.svg","mode":"aspectFit"},"children":[]},{"tag":"text","attrs":{},"children":["写入日历"]}]}]}]},{"tag":"view","attrs":{"wx:if":"{{commute}}","class":"commute-card card evening-card"},"children":[{"tag":"view","attrs":{"class":"commute-head"},"children":[{"tag":"view","attrs":{"class":"commute-badge moon-badge"},"children":[{"tag":"image","attrs":{"src":"/assets/icons/moon.svg","mode":"aspectFit"},"children":[]}]},{"tag":"view","attrs":{"class":"commute-title-box"},"children":[{"tag":"view","attrs":{"class":"commute-title"},"children":["{{commute.evening.title}}"]},{"tag":"view","attrs":{"class":"commute-sub"},"children":["暮色归家 · 好好放松"]}]},{"tag":"switch","attrs":{"checked":"{{commute.evening.enabled}}","color":"#34C759","data-slot":"evening","bindchange":"onSlotSwitch"},"children":[]}]},{"tag":"view","attrs":{"class":"commute-time-row"},"children":[{"tag":"picker","attrs":{"mode":"time","value":"{{commute.evening.time}}","data-slot":"evening","bindchange":"onSlotTime"},"children":[{"tag":"view","attrs":{"class":"time-display"},"children":["{{commute.evening.time}}"]}]},{"tag":"view","attrs":{"class":"time-tip"},"children":["点击时间可修改"]}]},{"tag":"view","attrs":{"class":"commute-note-row"},"children":[{"tag":"input","attrs":{"class":"commute-note-input","value":"{{commute.evening.note}}","placeholder":"写句给自己的提醒…","placeholder-class":"placeholder","data-slot":"evening","bindblur":"onSlotNote","maxlength":"80"},"children":[]},{"tag":"view","attrs":{"class":"sync-btn pill-btn btn-soft","data-slot":"evening","bindtap":"startCommuteSync","hover-class":"pill-btn-active"},"children":[{"tag":"image","attrs":{"src":"/assets/icons/calendar.svg","mode":"aspectFit"},"children":[]},{"tag":"text","attrs":{},"children":["写入日历"]}]}]}]},{"tag":"view","attrs":{"class":"section-header"},"children":[{"tag":"view","attrs":{"class":"event-head-left"},"children":[{"tag":"text","attrs":{"class":"section-title"},"children":["特殊日程"]},{"tag":"text","attrs":{"class":"section-sub event-count"},"children":["{{upcomingCount}} 项待进行"]}]},{"tag":"view","attrs":{"class":"add-event-btn pill-btn btn-soft","bindtap":"createEvent","hover-class":"pill-btn-active"},"children":[{"tag":"image","attrs":{"src":"/assets/icons/plus-green.svg","mode":"aspectFit"},"children":[]},{"tag":"text","attrs":{},"children":["新建"]}]}]},{"tag":"view","attrs":{"class":"event-tabs"},"children":[{"tag":"view","attrs":{"class":"event-tab {{scheduleTab === 'upcoming' ? 'active' : ''}}","data-tab":"upcoming","bindtap":"switchScheduleTab"},"children":["待进行"]},{"tag":"view","attrs":{"class":"event-tab {{scheduleTab === 'all' ? 'active' : ''}}","data-tab":"all","bindtap":"switchScheduleTab"},"children":["全部记录"]}]},{"tag":"view","attrs":{"wx:for":"{{events}}","wx:key":"id","class":"event-card card {{item.done ? 'is-done' : ''}}","data-id":"{{item.id}}","bindtap":"openEdit","hover-class":"card-hover"},"children":[{"tag":"view","attrs":{"class":"event-date-block"},"children":[{"tag":"view","attrs":{"class":"event-day-label"},"children":["{{item.dayText}}"]},{"tag":"view","attrs":{"class":"event-date-md"},"children":["{{item.monthDay}}"]},{"tag":"view","attrs":{"wx:if":"{{item.weekdayText}}","class":"event-week"},"children":["周{{item.weekdayText}}"]}]},{"tag":"view","attrs":{"class":"event-divider"},"children":[]},{"tag":"view","attrs":{"class":"event-body"},"children":[{"tag":"view","attrs":{"class":"event-title"},"children":["{{item.displayTitle}}"]},{"tag":"view","attrs":{"wx:if":"{{item.content && item.title}}","class":"event-content"},"children":["{{item.content}}"]},{"tag":"view","attrs":{"class":"event-meta"},"children":[{"tag":"text","attrs":{"class":"event-time {{item.overdue ? 'overdue' : ''}}"},"children":["{{item.timeText}}"]},{"tag":"text","attrs":{"wx:if":"{{item.remindAt}}","class":"event-advance"},"children":["{{item.advanceText}}"]},{"tag":"text","attrs":{"wx:if":"{{item.done}}","class":"event-done-label"},"children":["已完成"]}]}]},{"tag":"view","attrs":{"class":"event-actions"},"children":[{"tag":"view","attrs":{"wx:if":"{{!item.done}}","class":"event-done-btn","catchtap":"onToggleDone","data-id":"{{item.id}}","aria-label":"完成日程"},"children":[{"tag":"image","attrs":{"src":"/assets/icons/check.svg","mode":"aspectFit"},"children":[]}]},{"tag":"view","attrs":{"wx:if":"{{item.remindAt}}","class":"event-cal-btn","catchtap":"onSyncEvent","data-id":"{{item.id}}","aria-label":"写入系统日历"},"children":[{"tag":"image","attrs":{"src":"/assets/icons/calendar.svg","mode":"aspectFit"},"children":[]}]}]}]},{"tag":"view","attrs":{"wx:if":"{{!events.length}}","class":"schedule-empty"},"children":[{"tag":"view","attrs":{"class":"empty-circle"},"children":[{"tag":"image","attrs":{"src":"/assets/icons/calendar.svg","mode":"aspectFit"},"children":[]}]},{"tag":"view","attrs":{"class":"empty-title"},"children":["还没有特别安排的日程"]},{"tag":"view","attrs":{"class":"empty-desc"},"children":["纪念日、体检、聚会…交给未来提醒"]},{"tag":"view","attrs":{"class":"create-empty pill-btn btn-primary","bindtap":"createEvent"},"children":["添加第一个日程"]}]},{"tag":"view","attrs":{"class":"tab-spacer"},"children":[]},{"tag":"view","attrs":{"wx:if":"{{syncModal.visible}}","class":"modal-mask","catchtouchmove":"noop"},"children":[{"tag":"view","attrs":{"class":"modal-card"},"children":[{"tag":"view","attrs":{"class":"modal-title"},"children":["{{syncModal.done ? '日历提醒已写入' : '逐条确认系统日历'}}"]},{"tag":"block","attrs":{"wx:if":"{{!syncModal.done}}"},"children":[{"tag":"view","attrs":{"class":"modal-body"},"children":["\n          每周通勤在系统日历中需要按星期分别建立重复规则。请点击下方按钮，在手机日历弹窗中确认这一条。\n        "]},{"tag":"view","attrs":{"class":"sync-preview"},"children":[{"tag":"view","attrs":{"class":"sync-preview-count"},"children":["第 {{syncModal.index + 1}} 条 / 共 {{syncModal.items.length}} 条"]},{"tag":"view","attrs":{"class":"sync-preview-title"},"children":["{{syncModal.currentTitle}}"]},{"tag":"view","attrs":{"class":"sync-preview-label"},"children":["{{syncModal.currentLabel}} · 每周重复"]}]},{"tag":"view","attrs":{"class":"sync-privacy"},"children":["只写入标题与时间，不写入备注正文"]},{"tag":"view","attrs":{"class":"modal-actions"},"children":[{"tag":"view","attrs":{"class":"pill-btn btn-outline","bindtap":"closeSyncModal","disabled":"{{syncModal.syncing}}"},"children":["稍后继续"]},{"tag":"view","attrs":{"class":"pill-btn btn-primary","bindtap":"addCurrentCalendarItem","disabled":"{{syncModal.syncing}}"},"children":["\n            {{syncModal.syncing ? '等待确认…' : '添加这一条'}}\n          "]}]},{"tag":"view","attrs":{"class":"skip-link","bindtap":"skipSyncItem","disabled":"{{syncModal.syncing}}"},"children":["跳过这一条"]}]},{"tag":"block","attrs":{"wx:else":true},"children":[{"tag":"view","attrs":{"class":"modal-body"},"children":["已完成确认，系统日历会按设定周期在本地发出通知。如中途跳过了某条，可随时再次写入。"]},{"tag":"view","attrs":{"class":"modal-actions"},"children":[{"tag":"view","attrs":{"class":"pill-btn btn-primary","bindtap":"finishSyncModal"},"children":["完成"]}]}]}]}]}]}]},"pages/settings/settings":{"tag":"root","attrs":{},"children":[{"tag":"view","attrs":{"class":"container settings-page"},"children":[{"tag":"view","attrs":{"class":"brand-block"},"children":[{"tag":"view","attrs":{"class":"brand-icon"},"children":[{"tag":"image","attrs":{"src":"/assets/icons/leaf.svg","mode":"aspectFit"},"children":[]}]},{"tag":"view","attrs":{"class":"brand-name"},"children":["有记可循"]},{"tag":"view","attrs":{"class":"brand-slogan"},"children":["好记性，不如有记可循"]}]},{"tag":"view","attrs":{"class":"privacy-hero"},"children":[{"tag":"view","attrs":{"class":"hero-top"},"children":[{"tag":"view","attrs":{"class":"hero-shield"},"children":[{"tag":"image","attrs":{"src":"/assets/icons/shield.svg","mode":"aspectFit"},"children":[]}]},{"tag":"view","attrs":{"class":"hero-copy"},"children":[{"tag":"view","attrs":{"class":"hero-title"},"children":["你的数据，只属于这台手机"]},{"tag":"view","attrs":{"class":"hero-sub"},"children":["没有账号体系，没有云端同步，也没有第三方窥探"]}]}]},{"tag":"view","attrs":{"class":"hero-stats"},"children":[{"tag":"view","attrs":{"class":"stat-box"},"children":[{"tag":"view","attrs":{"class":"stat-num"},"children":["0"]},{"tag":"view","attrs":{"class":"stat-label"},"children":["网络请求"]}]},{"tag":"view","attrs":{"class":"stat-box"},"children":[{"tag":"view","attrs":{"class":"stat-num"},"children":["0"]},{"tag":"view","attrs":{"class":"stat-label"},"children":["广告与统计"]}]},{"tag":"view","attrs":{"class":"stat-box"},"children":[{"tag":"view","attrs":{"class":"stat-num"},"children":["100%"]},{"tag":"view","attrs":{"class":"stat-label"},"children":["本机存储"]}]}]}]},{"tag":"view","attrs":{"class":"section-header"},"children":[{"tag":"text","attrs":{"class":"section-title"},"children":["存储与备份"]},{"tag":"text","attrs":{"class":"section-sub"},"children":["{{noteCount}} 条记录 · {{todoPending}} 项未完成待办"]}]},{"tag":"view","attrs":{"class":"card block-card"},"children":[{"tag":"view","attrs":{"class":"storage-head"},"children":[{"tag":"text","attrs":{"class":"storage-title"},"children":["本机缓存占用"]},{"tag":"text","attrs":{"class":"storage-value"},"children":["{{usedKB}} KB / 10 MB"]}]},{"tag":"view","attrs":{"class":"progress-track"},"children":[{"tag":"view","attrs":{"class":"progress-bar","style":"width: {{usagePercent}}%;"},"children":[]}]},{"tag":"view","attrs":{"class":"storage-hint"},"children":["纯文字记录非常省空间，正常日常使用可记数万条。"]},{"tag":"view","attrs":{"class":"backup-buttons"},"children":[{"tag":"view","attrs":{"class":"backup-btn pill-btn btn-soft","bindtap":"openExportModal","hover-class":"pill-btn-active"},"children":[{"tag":"image","attrs":{"src":"/assets/icons/copy.svg","mode":"aspectFit"},"children":[]},{"tag":"text","attrs":{},"children":["导出备份"]}]},{"tag":"view","attrs":{"class":"backup-btn pill-btn btn-soft","bindtap":"openImportModal","hover-class":"pill-btn-active"},"children":[{"tag":"image","attrs":{"src":"/assets/icons/upload.svg","mode":"aspectFit"},"children":[]},{"tag":"text","attrs":{},"children":["导入备份"]}]}]}]},{"tag":"view","attrs":{"class":"section-header"},"children":[{"tag":"text","attrs":{"class":"section-title"},"children":["提醒权限"]}]},{"tag":"view","attrs":{"class":"card block-card no-pad-y"},"children":[{"tag":"view","attrs":{"class":"setting-row"},"children":[{"tag":"view","attrs":{"class":"setting-copy"},"children":[{"tag":"view","attrs":{"class":"setting-title"},"children":["系统日历写入权限"]},{"tag":"view","attrs":{"class":"setting-desc"},"children":["用于把提醒写进手机自带日历"]}]},{"tag":"view","attrs":{"class":"setting-right","bindtap":"openCalendarSetting"},"children":[{"tag":"text","attrs":{"class":"setting-status"},"children":["{{calendarAuthText}}"]},{"tag":"image","attrs":{"class":"icon-sm","src":"/assets/icons/chevron.svg","mode":"aspectFit"},"children":[]}]}]},{"tag":"view","attrs":{"class":"row-line"},"children":[]},{"tag":"view","attrs":{"class":"setting-row"},"children":[{"tag":"view","attrs":{"class":"setting-copy"},"children":[{"tag":"view","attrs":{"class":"setting-title"},"children":["打开小程序时检查提醒"]},{"tag":"view","attrs":{"class":"setting-desc"},"children":["到点前后 1 小时内的提醒会弹出提示"]}]},{"tag":"text","attrs":{"class":"enabled-pill"},"children":["已启用"]}]}]},{"tag":"view","attrs":{"class":"section-header"},"children":[{"tag":"text","attrs":{"class":"section-title"},"children":["关于私密与本机存储"]}]},{"tag":"view","attrs":{"class":"card block-card faq-card"},"children":[{"tag":"view","attrs":{"wx:for":"{{faqs}}","wx:key":"q","class":"faq-item","data-index":"{{index}}","bindtap":"toggleFaq"},"children":[{"tag":"view","attrs":{"class":"faq-question"},"children":[{"tag":"text","attrs":{},"children":["{{item.q}}"]},{"tag":"text","attrs":{"class":"faq-symbol"},"children":["{{item.open ? '−' : '+'}}"]}]},{"tag":"view","attrs":{"wx:if":"{{item.open}}","class":"faq-answer"},"children":["{{item.a}}"]}]},{"tag":"view","attrs":{"class":"privacy-link","bindtap":"openPrivacyModal"},"children":["查看《隐私保护说明》"]}]},{"tag":"view","attrs":{"class":"clear-btn","bindtap":"clearAllData"},"children":["清空本机全部数据"]},{"tag":"view","attrs":{"class":"tab-spacer"},"children":[]},{"tag":"view","attrs":{"wx:if":"{{exportModal.visible}}","class":"modal-mask","catchtouchmove":"noop"},"children":[{"tag":"view","attrs":{"class":"modal-card"},"children":[{"tag":"view","attrs":{"class":"modal-title"},"children":["导出纯本机备份"]},{"tag":"view","attrs":{"class":"modal-body"},"children":["当前共 {{noteCount}} 条记录，完整备份约 {{exportModal.jsonSize}} KB。复制后不会上传到任何服务器。"]},{"tag":"view","attrs":{"class":"export-tip"},"children":["推荐粘贴到手机「备忘录」或保存为本地 .json 文件。尽量避免发送到群聊，减少隐私外泄风险。"]},{"tag":"view","attrs":{"class":"modal-actions"},"children":[{"tag":"view","attrs":{"class":"pill-btn btn-outline","bindtap":"closeExportModal"},"children":["取消"]},{"tag":"view","attrs":{"class":"pill-btn btn-primary","bindtap":"copyJsonBackup"},"children":["复制备份"]}]},{"tag":"view","attrs":{"class":"plain-export-btn","bindtap":"copyPlainText"},"children":["仅复制便于阅读的纯文本（不可用于导入）"]}]}]},{"tag":"view","attrs":{"wx:if":"{{importModal.visible}}","class":"modal-mask","catchtouchmove":"noop"},"children":[{"tag":"view","attrs":{"class":"modal-card"},"children":[{"tag":"view","attrs":{"class":"modal-title"},"children":["从备份恢复"]},{"tag":"view","attrs":{"class":"modal-body"},"children":["将之前复制保存的 JSON 备份内容完整粘贴到下方："]},{"tag":"textarea","attrs":{"class":"import-textarea","value":"{{importModal.text}}","bindinput":"onImportText","maxlength":"-1","placeholder":"{\"app\":\"yiyu-notes\",...}","placeholder-class":"placeholder"},"children":[]},{"tag":"view","attrs":{"class":"import-modes"},"children":[{"tag":"view","attrs":{"class":"import-mode {{importModal.mode === 'merge' ? 'active' : ''}}","data-mode":"merge","bindtap":"setImportMode"},"children":["合并（保留现有）"]},{"tag":"view","attrs":{"class":"import-mode {{importModal.mode === 'replace' ? 'active' : ''}}","data-mode":"replace","bindtap":"setImportMode"},"children":["覆盖当前数据"]}]},{"tag":"view","attrs":{"class":"modal-actions"},"children":[{"tag":"view","attrs":{"class":"pill-btn btn-outline","bindtap":"closeImportModal"},"children":["取消"]},{"tag":"view","attrs":{"class":"pill-btn btn-primary","bindtap":"submitImport"},"children":["确认导入"]}]}]}]},{"tag":"view","attrs":{"wx:if":"{{privacyModal}}","class":"modal-mask","catchtouchmove":"noop"},"children":[{"tag":"view","attrs":{"class":"modal-card privacy-modal"},"children":[{"tag":"view","attrs":{"class":"modal-title"},"children":["隐私保护说明"]},{"tag":"scroll-view","attrs":{"scroll-y":true,"class":"privacy-scroll"},"children":[{"tag":"view","attrs":{"class":"privacy-para"},"children":["1. 信息收集：本小程序不收集姓名、手机号、微信号、位置、通讯录或相册等个人信息，不要求微信登录或头像昵称授权。"]},{"tag":"view","attrs":{"class":"privacy-para"},"children":["2. 信息存储：你主动输入的笔记、待办、日程和提醒设置，仅通过 wx.setStorageSync 保存在当前设备的微信本地缓存中。"]},{"tag":"view","attrs":{"class":"privacy-para"},"children":["3. 信息使用与共享：所有内容仅用于向你本人展示和提醒。本小程序无后端服务器，不向任何第三方传输、共享或出售你的记录。"]},{"tag":"view","attrs":{"class":"privacy-para"},"children":["4. 系统日历与剪贴板：仅在你主动点击相关按钮时，将提醒标题与时间写入手机系统日历，或将你主动导出的备份写入系统剪贴板。写入系统日历后，该事件受手机系统日历自身设置约束。"]},{"tag":"view","attrs":{"class":"privacy-para"},"children":["5. 删除与控制：你可以随时在记录详情中删除单条记录，或在「我的」页一键清空全部本地数据。删除微信或清理小程序数据也会移除本机记录。"]}]},{"tag":"view","attrs":{"class":"modal-actions"},"children":[{"tag":"view","attrs":{"class":"pill-btn btn-primary","bindtap":"closePrivacyModal"},"children":["我已了解"]}]}]}]}]}]},"pages/edit/edit":{"tag":"root","attrs":{},"children":[{"tag":"view","attrs":{"class":"edit-page page-enter"},"children":[{"tag":"view","attrs":{"class":"edit-body"},"children":[{"tag":"view","attrs":{"class":"type-switch"},"children":[{"tag":"view","attrs":{"wx:for":"{{types}}","wx:key":"key","class":"type-option {{form.type === item.key ? 'active' : ''}}","data-type":"{{item.key}}","bindtap":"setType"},"children":["{{item.label}}"]}]},{"tag":"view","attrs":{"class":"editor-card card"},"children":[{"tag":"input","attrs":{"class":"title-input","value":"{{form.title}}","data-field":"title","bindinput":"onFieldInput","placeholder":"{{titlePlaceholder}}","placeholder-class":"placeholder","maxlength":"120"},"children":[]},{"tag":"view","attrs":{"class":"editor-line"},"children":[]},{"tag":"textarea","attrs":{"class":"content-input","value":"{{form.content}}","data-field":"content","bindinput":"onFieldInput","placeholder":"补充一些细节、地点或心情…","placeholder-class":"placeholder","auto-height":true,"maxlength":"5000"},"children":[]}]},{"tag":"view","attrs":{"class":"form-card card"},"children":[{"tag":"view","attrs":{"class":"row-between"},"children":[{"tag":"view","attrs":{"class":"row-label-group"},"children":[{"tag":"view","attrs":{"class":"label-icon warm-icon"},"children":[{"tag":"image","attrs":{"src":"/assets/icons/clock.svg","mode":"aspectFit"},"children":[]}]},{"tag":"view","attrs":{},"children":[{"tag":"view","attrs":{"class":"card-label"},"children":["时间提醒"]},{"tag":"view","attrs":{"class":"card-hint"},"children":["到点在小程序打开时提醒"]}]}]},{"tag":"switch","attrs":{"checked":"{{hasReminder}}","color":"#34C759","bindchange":"onReminderChange"},"children":[]}]},{"tag":"view","attrs":{"wx:if":"{{hasReminder}}","class":"remind-expand"},"children":[{"tag":"view","attrs":{"class":"date-time-row"},"children":[{"tag":"picker","attrs":{"mode":"date","value":"{{remindDate}}","bindchange":"onDateChange"},"children":[{"tag":"view","attrs":{"class":"picker-box"},"children":[{"tag":"view","attrs":{"class":"picker-caption"},"children":["日期"]},{"tag":"view","attrs":{"class":"picker-value"},"children":["{{remindDate}}"]}]}]},{"tag":"picker","attrs":{"mode":"time","value":"{{remindTime}}","bindchange":"onTimeChange"},"children":[{"tag":"view","attrs":{"class":"picker-box"},"children":[{"tag":"view","attrs":{"class":"picker-caption"},"children":["时间"]},{"tag":"view","attrs":{"class":"picker-value"},"children":["{{remindTime}}"]}]}]}]},{"tag":"view","attrs":{"class":"sub-label"},"children":["提前多久提醒"]},{"tag":"view","attrs":{"class":"advance-grid"},"children":[{"tag":"view","attrs":{"wx:for":"{{advances}}","wx:key":"value","class":"advance-chip {{form.advanceMinutes === item.value ? 'active' : ''}}","data-value":"{{item.value}}","bindtap":"setAdvance"},"children":["{{item.label}}"]}]},{"tag":"view","attrs":{"class":"calendar-tip"},"children":[{"tag":"image","attrs":{"src":"/assets/icons/bell.svg","mode":"aspectFit"},"children":[]},{"tag":"text","attrs":{},"children":["想让微信关闭后也收到通知？保存时选择「写日历并保存」。"]}]}]}]},{"tag":"view","attrs":{"class":"form-card card"},"children":[{"tag":"view","attrs":{"class":"sub-label first-label"},"children":["给小事贴个标签"]},{"tag":"view","attrs":{"class":"tag-wrap"},"children":[{"tag":"view","attrs":{"wx:for":"{{tags}}","wx:key":"name","class":"tag-choice {{item.cls}} {{form.tag === item.name ? 'active' : ''}}","data-tag":"{{item.name}}","bindtap":"setTag"},"children":["{{item.name}}"]}]},{"tag":"view","attrs":{"class":"sub-label tone-label"},"children":["卡片底色"]},{"tag":"view","attrs":{"class":"tone-row"},"children":[{"tag":"view","attrs":{"wx:for":"{{tones}}","wx:key":"key","class":"tone-item","data-tone":"{{item.key}}","bindtap":"setTone"},"children":[{"tag":"view","attrs":{"class":"tone-dot tone-bg-{{item.key}} {{form.tone === item.key ? 'selected' : ''}}"},"children":[{"tag":"image","attrs":{"wx:if":"{{form.tone === item.key}}","src":"/assets/icons/leaf.svg","mode":"aspectFit"},"children":[]}]},{"tag":"text","attrs":{"class":"tone-name"},"children":["{{item.label}}"]}]}]},{"tag":"view","attrs":{"class":"divider"},"children":[]},{"tag":"view","attrs":{"class":"row-between"},"children":[{"tag":"text","attrs":{"class":"pin-label"},"children":["置顶在列表前面"]},{"tag":"switch","attrs":{"checked":"{{form.pinned}}","color":"#34C759","bindchange":"onPinChange"},"children":[]}]}]},{"tag":"view","attrs":{"wx:if":"{{calendarSyncedAt}}","class":"synced-note"},"children":["曾写入过系统日历；若修改了提醒时间，请重新写入一次。"]},{"tag":"view","attrs":{"wx:if":"{{isEdit}}","class":"delete-btn","bindtap":"removeNote"},"children":["删除这条记录"]},{"tag":"view","attrs":{"class":"footer-space"},"children":[]}]},{"tag":"view","attrs":{"class":"bottom-bar"},"children":[{"tag":"block","attrs":{"wx:if":"{{hasReminder}}"},"children":[{"tag":"view","attrs":{"class":"bottom-btn cal-btn pill-btn","bindtap":"saveAndWriteCalendar","disabled":"{{saving}}","hover-class":"pill-btn-active"},"children":[{"tag":"image","attrs":{"src":"/assets/icons/calendar.svg","mode":"aspectFit"},"children":[]},{"tag":"text","attrs":{},"children":["写日历并保存"]}]},{"tag":"view","attrs":{"class":"bottom-btn save-btn pill-btn btn-primary","bindtap":"saveAndBack","disabled":"{{saving}}","hover-class":"pill-btn-active"},"children":["仅保存"]}]},{"tag":"view","attrs":{"wx:else":true,"class":"bottom-btn save-btn full-btn pill-btn btn-primary","bindtap":"saveAndBack","disabled":"{{saving}}","hover-class":"pill-btn-active"},"children":["保存这条"]}]}]}]}};
+const PAGE_TITLES = {"pages/index/index":"有记可循","pages/schedule/schedule":"提醒","pages/settings/settings":"我的","pages/edit/edit":"写点小事"};
+const TABS = [
+  { route: 'pages/index/index', label: '今天', icon: '../assets/tabbar/home.png', activeIcon: '../assets/tabbar/home-active.png' },
+  { route: 'pages/schedule/schedule', label: '提醒', icon: '../assets/tabbar/bell.png', activeIcon: '../assets/tabbar/bell-active.png' },
+  { route: 'pages/settings/settings', label: '我的', icon: '../assets/tabbar/shield.png', activeIcon: '../assets/tabbar/shield-active.png' }
+];
+
+const params = new URLSearchParams(location.search);
+const CAPTURE = params.get('capture') === '1';
+if (CAPTURE) document.body.classList.add('capture');
+
+let memStorage = {};
+let calAuth = undefined;
+const localKey = 'yiyu_preview_data_v1';
+
+function persistData() {
+  if (!CAPTURE) {
+    try { localStorage.setItem(localKey, JSON.stringify(memStorage)); } catch (e) {}
+  }
+}
+if (!CAPTURE) {
+  try { memStorage = JSON.parse(localStorage.getItem(localKey) || '{}'); } catch (e) { memStorage = {}; }
+}
+
+const modulesCache = {};
+function normalizeModulePath(p) {
+  const parts = p.split('/');
+  const out = [];
+  parts.forEach((part) => {
+    if (!part || part === '.') return;
+    if (part === '..') out.pop();
+    else out.push(part);
+  });
+  return out.join('/').replace(/\.js$/, '');
+}
+function loadModule(id) {
+  id = normalizeModulePath(id);
+  if (modulesCache[id]) return modulesCache[id].exports;
+  const module = { exports: {} };
+  modulesCache[id] = module;
+  const baseDir = id.includes('/') ? id.slice(0, id.lastIndexOf('/')) : '';
+  const localRequire = (req) => {
+    const target = req.startsWith('.') ? normalizeModulePath(baseDir + '/' + req) : normalizeModulePath(req);
+    return loadModule(target);
+  };
+  const fn = new Function('require', 'module', 'exports', MODULE_SOURCES[id]);
+  fn(localRequire, module, module.exports);
+  return module.exports;
+}
+
+function fmtDate(ts) {
+  const d = new Date(ts); const p = (n) => (n < 10 ? '0' + n : '' + n);
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+}
+function fmtTime(ts) {
+  const d = new Date(ts); const p = (n) => (n < 10 ? '0' + n : '' + n);
+  return p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function atToday(h, m) {
+  const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, m, 0).getTime();
+}
+
+function seedDemo() {
+  const now = Date.now();
+  const todayEvening = atToday(19, 30) < now ? now + 90 * 60000 : atToday(19, 30);
+  const checkup = new Date(new Date().getFullYear(), new Date().getMonth(), new Date().getDate() + 2, 8, 30, 0).getTime();
+  memStorage = {
+    yiyu_notes_v1: [
+      { id: 'demo-note-1', type: 'note', title: '', content: '周末想去植物园走走，带一本书和保温杯。', tag: '灵感', tone: 'mint', pinned: true, done: false, remindAt: null, advanceMinutes: 0, calendarSyncedAt: 0, lastNotifiedKey: '', createdAt: now - 300000, updatedAt: now - 300000 },
+      { id: 'demo-todo-1', type: 'todo', title: '下班顺路取快递', content: '南门驿站，22:00 前关门', tag: '生活', tone: 'cream', pinned: false, done: false, remindAt: todayEvening, advanceMinutes: 10, calendarSyncedAt: 0, lastNotifiedKey: '', createdAt: now - 200000, updatedAt: now - 200000 },
+      { id: 'demo-todo-2', type: 'todo', title: '给妈妈回个电话', content: '问问周末要不要回家吃饭', tag: '重要', tone: 'peach', pinned: false, done: false, remindAt: null, advanceMinutes: 0, calendarSyncedAt: 0, lastNotifiedKey: '', createdAt: now - 150000, updatedAt: now - 150000 },
+      { id: 'demo-event-1', type: 'event', title: '年度体检', content: '早上空腹，记得带身份证', tag: '健康', tone: 'plain', pinned: false, done: false, remindAt: checkup, advanceMinutes: 30, calendarSyncedAt: 0, lastNotifiedKey: '', createdAt: now - 100000, updatedAt: now - 100000 },
+      { id: 'demo-todo-3', type: 'todo', title: '预约周末的羽毛球场地', content: '', tag: '健康', tone: 'plain', pinned: false, done: true, remindAt: null, advanceMinutes: 0, calendarSyncedAt: 0, lastNotifiedKey: '', createdAt: now - 80000, updatedAt: now - 80000 }
+    ],
+    yiyu_settings_v1: {
+      commute: {
+        days: [1, 2, 3, 4, 5], advanceMinutes: 0,
+        morning: { enabled: true, time: '08:20', title: '上班提醒', note: '出门记得带工牌和钥匙' },
+        evening: { enabled: true, time: '18:30', title: '下班提醒', note: '下班啦，记得带随身物品' },
+        lastNotified: {}
+      },
+      calendarSyncedAt: 0
+    }
+  };
+  persistData();
+}
+if (!memStorage.yiyu_notes_v1 || params.get('reset') === '1') seedDemo();
+
+let toastTimer = null;
+function getOverlayRoot() {
+  return document.getElementById('overlay-root');
+}
+function clearOverlay() {
+  getOverlayRoot().innerHTML = '';
+}
+function showToast(title) {
+  const old = document.querySelector('.sim-toast');
+  if (old) old.remove();
+  const el = document.createElement('div');
+  el.className = 'sim-toast';
+  el.textContent = title;
+  document.getElementById('phone').appendChild(el);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { if (el.parentNode) el.remove(); }, 1600);
+}
+function showNativeModal(opts) {
+  const root = getOverlayRoot();
+  const mask = document.createElement('div');
+  mask.className = 'modal-mask';
+  mask.style.alignItems = 'center';
+  const card = document.createElement('div');
+  card.className = 'sim-native-modal';
+  card.innerHTML = '<div class="sim-native-body"><div class="sim-native-title"></div><div class="sim-native-content"></div></div><div class="sim-native-actions"></div>';
+  card.querySelector('.sim-native-title').textContent = opts.title || '';
+  card.querySelector('.sim-native-content').textContent = opts.content || '';
+  const actions = card.querySelector('.sim-native-actions');
+  const close = (confirm) => { mask.remove(); if (opts.success) opts.success({ confirm, cancel: !confirm }); };
+  if (opts.showCancel !== false) {
+    const cancel = document.createElement('button');
+    cancel.textContent = opts.cancelText || '取消';
+    cancel.onclick = () => close(false);
+    actions.appendChild(cancel);
+  }
+  const ok = document.createElement('button');
+  ok.textContent = opts.confirmText || '确定';
+  if (opts.confirmColor) ok.style.color = opts.confirmColor;
+  ok.onclick = () => close(true);
+  actions.appendChild(ok);
+  mask.appendChild(card);
+  root.appendChild(mask);
+}
+function showActionSheet(opts) {
+  const root = getOverlayRoot();
+  const mask = document.createElement('div');
+  mask.className = 'modal-mask';
+  mask.style.alignItems = 'flex-end';
+  mask.style.padding = '0';
+  const sheet = document.createElement('div');
+  sheet.className = 'sim-sheet';
+  const title = document.createElement('div');
+  title.className = 'sim-sheet-sub';
+  title.textContent = '请选择操作';
+  sheet.appendChild(title);
+  (opts.itemList || []).forEach((label, idx) => {
+    const row = document.createElement('div');
+    row.className = 'sim-option';
+    row.textContent = label;
+    row.onclick = () => { mask.remove(); if (opts.success) opts.success({ tapIndex: idx }); };
+    sheet.appendChild(row);
+  });
+  const cancel = document.createElement('div');
+  cancel.className = 'sim-option';
+  cancel.style.justifyContent = 'center';
+  cancel.style.color = '#8B958E';
+  cancel.textContent = '取消';
+  cancel.onclick = () => { mask.remove(); if (opts.fail) opts.fail({ errMsg: 'cancel' }); };
+  sheet.appendChild(cancel);
+  mask.appendChild(sheet);
+  root.appendChild(mask);
+}
+function showPickerDialog(opts) {
+  const root = getOverlayRoot();
+  const mask = document.createElement('div');
+  mask.className = 'modal-mask';
+  mask.style.alignItems = 'center';
+  const card = document.createElement('div');
+  card.className = 'modal-card';
+  card.style.marginBottom = '0';
+  const title = document.createElement('div');
+  title.className = 'modal-title';
+  title.textContent = opts.mode === 'date' ? '选择日期' : opts.mode === 'time' ? '选择时间' : '请选择';
+  card.appendChild(title);
+  let selected = opts.value || '';
+  if (opts.mode === 'selector') {
+    const list = document.createElement('div');
+    list.style.marginTop = '16px';
+    (opts.range || []).forEach((label, idx) => {
+      const row = document.createElement('div');
+      row.className = 'sim-option';
+      row.textContent = label;
+      if (idx === Number(opts.value)) row.style.color = '#4E7056';
+      row.onclick = () => { mask.remove(); if (opts.success) opts.success({ detail: { value: idx } }); };
+      list.appendChild(row);
+    });
+    card.appendChild(list);
+  } else {
+    const input = document.createElement('input');
+    input.type = opts.mode === 'date' ? 'date' : 'time';
+    input.value = opts.value || '';
+    input.className = 'sim-picker-input';
+    card.appendChild(input);
+    const actions = document.createElement('div');
+    actions.className = 'sim-actions';
+    const cancel = document.createElement('button');
+    cancel.textContent = '取消';
+    cancel.style.background = '#EDF1EB';
+    cancel.style.color = '#5E6A61';
+    cancel.onclick = () => mask.remove();
+    const ok = document.createElement('button');
+    ok.textContent = '确定';
+    ok.style.background = '#5E8065';
+    ok.style.color = '#fff';
+    ok.onclick = () => { const v = input.value; mask.remove(); if (opts.success) opts.success({ detail: { value: v } }); };
+    actions.appendChild(cancel); actions.appendChild(ok);
+    card.appendChild(actions);
+  }
+  mask.appendChild(card);
+  root.appendChild(mask);
+}
+
+function showCalendarSheet(kind, params, callbacks) {
+  const root = getOverlayRoot();
+  const mask = document.createElement('div');
+  mask.className = 'modal-mask';
+  mask.style.alignItems = 'center';
+  const card = document.createElement('div');
+  card.className = 'sim-cal-sheet';
+  const d = new Date((params.startTime || 0) * 1000);
+  const dateStr = fmtDate(d.getTime()) + ' ' + fmtTime(d.getTime());
+  const advanceText = params.alarmOffset ? '提前 ' + (params.alarmOffset / 60) + ' 分钟提醒' : '准时提醒';
+  card.innerHTML = '<div class="sim-cal-banner">模拟手机系统日历 · 真实效果由系统日历通知</div><div style="font-size:19px;font-weight:700;color:#27332B;margin-bottom:16px;"></div>';
+  card.children[1].textContent = params.title || '';
+  const rows = [['开始时间', dateStr], ['提醒方式', advanceText]];
+  if (params.repeatInterval === 'week') rows.push(['重复规则', '每周重复']);
+  rows.push(['日历说明', params.description || '']);
+  rows.forEach(([k, v]) => {
+    const r = document.createElement('div'); r.className = 'sim-cal-row';
+    const s1 = document.createElement('span'); s1.textContent = k;
+    const s2 = document.createElement('span'); s2.textContent = v; s2.style.textAlign = 'right'; s2.style.maxWidth = '68%';
+    r.appendChild(s1); r.appendChild(s2); card.appendChild(r);
+  });
+  const actions = document.createElement('div'); actions.className = 'sim-actions';
+  const cancel = document.createElement('button'); cancel.textContent = '取消'; cancel.style.background = '#E7ECE6'; cancel.style.color = '#56635A';
+  cancel.onclick = () => { mask.remove(); if (callbacks.fail) callbacks.fail({ errMsg: kind + ':fail cancel' }); };
+  const ok = document.createElement('button'); ok.textContent = '添加'; ok.style.background = '#5E8065'; ok.style.color = '#fff';
+  ok.onclick = () => { mask.remove(); calAuth = true; if (callbacks.success) callbacks.success({}); };
+  actions.appendChild(cancel); actions.appendChild(ok); card.appendChild(actions);
+  mask.appendChild(card); root.appendChild(mask);
+}
+
+const wxMock = {
+  getStorageSync: (k) => memStorage[k] !== undefined ? JSON.parse(JSON.stringify(memStorage[k])) : '',
+  setStorageSync: (k, v) => { memStorage[k] = JSON.parse(JSON.stringify(v)); persistData(); },
+  removeStorageSync: (k) => { delete memStorage[k]; persistData(); },
+  getStorageInfoSync: () => {
+    const size = Math.max(1, Math.round(JSON.stringify(memStorage).length / 1024));
+    return { currentSize: size, limitSize: 10240 };
+  },
+  showToast: ({ title }) => showToast(title),
+  showModal: (opts) => showNativeModal(opts),
+  showActionSheet: (opts) => showActionSheet(opts),
+  vibrateShort: () => {},
+  setNavigationBarTitle: ({ title }) => { navTitle = title; document.getElementById('nav-title').textContent = title; },
+  navigateTo: ({ url }) => {
+    const clean = url.replace(/^\//, '');
+    const [r, q] = clean.split('?');
+    routeStack.push(currentRoute);
+    currentRoute = r;
+    mountRoute(r, Object.fromEntries(new URLSearchParams(q || '')), 'onLoad');
+  },
+  switchTab: ({ url }) => {
+    currentRoute = url.replace(/^\//, '');
+    routeStack = [currentRoute];
+    clearOverlay();
+    mountRoute(currentRoute, {}, 'onShow');
+  },
+  navigateBack: () => {
+    if (routeStack.length > 1) routeStack.pop();
+    const target = routeStack.length > 1 ? routeStack[routeStack.length - 1] : (routeStack[0] || 'pages/index/index');
+    currentRoute = target;
+    clearOverlay();
+    mountRoute(target, {}, 'onShow');
+  },
+  openSetting: () => { calAuth = true; showToast('模拟：已开启日历权限'); },
+  getSetting: ({ success }) => success && success({ authSetting: { 'scope.addPhoneCalendar': calAuth } }),
+  addPhoneCalendar: (opts) => showCalendarSheet('addPhoneCalendar', opts, opts),
+  addPhoneRepeatCalendar: (opts) => showCalendarSheet('addPhoneRepeatCalendar', opts, opts),
+  setClipboardData: ({ data, success }) => {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(data).catch(() => {});
+    success && success();
+  }
+};
+window.wx = wxMock;
+
+let currentRoute = 'pages/index/index';
+let routeStack = ['pages/index/index'];
+let currentInstance = null;
+let navTitle = PAGE_TITLES[currentRoute];
+const screenEl = document.getElementById('content');
+
+function evalExpr(expr, scope) {
+  try { return Function('scope', 'with(scope){ return (' + expr + '); }')(scope); }
+  catch (e) { return ''; }
+}
+function evalAttr(val, scope) {
+  const s = String(val === undefined ? '' : val).trim();
+  if (s.startsWith('{{') && s.endsWith('}}') && s.slice(2, -2).indexOf('{{') === -1) return evalExpr(s.slice(2, -2), scope);
+  return s.replace(/\{\{([\s\S]*?)\}\}/g, (_, e) => {
+    const v = evalExpr(e, scope);
+    return v === undefined || v === null ? '' : v;
+  });
+}
+
+function datasetOf(attrs, scope) {
+  const out = {};
+  Object.keys(attrs).forEach((k) => {
+    if (k.startsWith('data-')) out[k.slice(5)] = evalAttr(attrs[k], scope);
+  });
+  return out;
+}
+
+function domPath(el) {
+  const path = [];
+  let cur = el;
+  while (cur && cur !== screenEl) {
+    const parent = cur.parentNode;
+    if (!parent) break;
+    path.unshift(Array.prototype.indexOf.call(parent.childNodes, cur));
+    cur = parent;
+  }
+  return path;
+}
+function restoreByPath(path, selStart, selEnd) {
+  let cur = screenEl;
+  for (const idx of path) {
+    if (!cur || !cur.childNodes[idx]) return;
+    cur = cur.childNodes[idx];
+  }
+  if (cur && (cur.tagName === 'INPUT' || cur.tagName === 'TEXTAREA')) {
+    cur.focus();
+    try { cur.setSelectionRange(selStart, selEnd); } catch (e) {}
+  }
+}
+
+function renderChildren(parent, children, scope) {
+  for (let i = 0; i < children.length; i++) {
+    const node = children[i];
+    if (typeof node === 'string') {
+      parent.appendChild(document.createTextNode(evalAttr(node, scope)));
+      continue;
+    }
+    if (node.attrs['wx:else'] !== undefined) continue;
+    if (node.attrs['wx:if'] !== undefined) {
+      if (evalAttr(node.attrs['wx:if'], scope)) {
+        const attrs = Object.assign({}, node.attrs); delete attrs['wx:if'];
+        renderElement(parent, { tag: node.tag, attrs, children: node.children }, scope);
+        if (children[i + 1] && children[i + 1].attrs && children[i + 1].attrs['wx:else'] !== undefined) i++;
+      } else if (children[i + 1] && children[i + 1].attrs && children[i + 1].attrs['wx:else'] !== undefined) {
+        const en = children[i + 1];
+        const ea = Object.assign({}, en.attrs); delete ea['wx:else'];
+        renderElement(parent, { tag: en.tag, attrs: ea, children: en.children }, scope);
+        i++;
+      }
+      continue;
+    }
+    renderElement(parent, node, scope);
+  }
+}
+
+function renderElement(parent, node, scope) {
+  if (node.attrs['wx:for']) {
+    const arr = evalAttr(node.attrs['wx:for'], scope) || [];
+    const attrs = Object.assign({}, node.attrs); delete attrs['wx:for'];
+    arr.forEach((item, index) => renderElement(parent, { tag: node.tag, attrs, children: node.children }, Object.assign({}, scope, { item, index })));
+    return;
+  }
+  if (node.tag === 'block') { renderChildren(parent, node.children, scope); return; }
+
+  if (node.tag === 'switch') {
+    const label = document.createElement('label');
+    label.className = 'wx-switch';
+    if (node.attrs.class) label.classList.add(...String(evalAttr(node.attrs.class, scope)).split(/\s+/));
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.checked = Boolean(evalAttr(node.attrs.checked, scope));
+    const track = document.createElement('span'); track.className = 'wx-switch-track';
+    input.addEventListener('change', (e) => {
+      e.stopPropagation();
+      if (node.attrs.bindchange) invokePage(node.attrs.bindchange, { currentTarget: { dataset: datasetOf(node.attrs, scope) }, detail: { value: input.checked } }, false);
+    });
+    label.appendChild(input); label.appendChild(track);
+    parent.appendChild(label);
+    return;
+  }
+
+  if (node.tag === 'picker') {
+    const wrap = document.createElement('div');
+    const cls = evalAttr(node.attrs.class || '', scope); if (cls) wrap.className = cls;
+    wrap.style.display = 'block';
+    const mode = evalAttr(node.attrs.mode || 'selector', scope);
+    const value = evalAttr(node.attrs.value || '', scope);
+    const range = evalAttr(node.attrs.range || '[]', scope) || [];
+    renderChildren(wrap, node.children, scope);
+    wrap.addEventListener('click', (e) => {
+      e.stopPropagation();
+      showPickerDialog({ mode, value, range, success: (res) => {
+        if (node.attrs.bindchange) invokePage(node.attrs.bindchange, { currentTarget: { dataset: datasetOf(node.attrs, scope) }, detail: res.detail }, false);
+      } });
+    });
+    parent.appendChild(wrap);
+    return;
+  }
+
+  const tagMap = { view: 'div', text: 'span', image: 'img', 'scroll-view': 'div', input: 'input', textarea: 'textarea', button: 'button' };
+  const el = document.createElement(tagMap[node.tag] || node.tag);
+  const cls = evalAttr(node.attrs.class || '', scope); if (cls) el.className = cls;
+  const dataset = datasetOf(node.attrs, scope);
+  el.dataset.previewDataset = JSON.stringify(dataset);
+  if (node.attrs['data-id']) el.setAttribute('data-id', evalAttr(node.attrs['data-id'], scope));
+
+  if (node.tag === 'image') {
+    el.src = '../' + String(evalAttr(node.attrs.src || '', scope)).replace(/^\//, '');
+    el.alt = '';
+  } else if (node.tag === 'input') {
+    el.type = 'text';
+    el.value = evalAttr(node.attrs.value || '', scope);
+    el.placeholder = evalAttr(node.attrs.placeholder || '', scope);
+  } else if (node.tag === 'textarea') {
+    el.value = evalAttr(node.attrs.value || '', scope);
+    el.placeholder = evalAttr(node.attrs.placeholder || '', scope);
+  }
+  if (node.attrs.style) el.setAttribute('style', evalAttr(node.attrs.style, scope));
+  if (node.attrs.disabled && evalAttr(node.attrs.disabled, scope)) el.disabled = true;
+
+  if (node.attrs.bindtap || node.attrs.catchtap) {
+    const method = node.attrs.catchtap || node.attrs.bindtap;
+    el.addEventListener('click', (e) => {
+      if (node.attrs.catchtap) e.stopPropagation();
+      invokePage(method, { currentTarget: { dataset }, target: { dataset } }, true);
+    });
+  }
+  if (node.attrs.bindinput && (node.tag === 'input' || node.tag === 'textarea')) {
+    el.addEventListener('input', () => {
+      const p = domPath(el), s = el.selectionStart, end = el.selectionEnd;
+      invokePage(node.attrs.bindinput, { currentTarget: { dataset }, detail: { value: el.value } }, false);
+      restoreByPath(p, s, end);
+    });
+  }
+  if (node.attrs.bindblur) {
+    el.addEventListener('blur', () => invokePage(node.attrs.bindblur, { currentTarget: { dataset }, detail: { value: el.value } }, false));
+  }
+
+
+  const hcls = evalAttr(node.attrs['hover-class'] || '', scope);
+  if (hcls) {
+    el.addEventListener('pointerdown', () => el.classList.add(hcls));
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => el.addEventListener(ev, () => el.classList.remove(hcls)));
+  }
+  if (node.tag === 'wxs') return;
+  Object.keys(node.attrs).forEach((k) => {
+    if (k.indexOf('data-') === 0 && k !== 'data-preview-dataset') {
+      el.setAttribute(k, evalAttr(node.attrs[k], scope));
+    }
+  });
+  const touchStartVal = String(node.attrs.bindtouchstart || '');
+  if (touchStartVal.indexOf('swipe.') >= 0) {
+    el.style.touchAction = 'pan-y';
+    el.addEventListener('touchstart', (e) => WXS_MODULE.touchstart({ currentTarget: el, target: e.target, touches: e.touches }, wxsOwnerInstance), { passive: true });
+    el.addEventListener('touchmove', (e) => WXS_MODULE.touchmove({ currentTarget: el, touches: e.touches }, wxsOwnerInstance), { passive: true });
+    el.addEventListener('touchend', () => WXS_MODULE.touchend({ currentTarget: el }, wxsOwnerInstance));
+    el.addEventListener('touchcancel', () => WXS_MODULE.touchend({ currentTarget: el }, wxsOwnerInstance));
+    el.addEventListener('mousedown', (e) => {
+      if (e.button !== 0) return;
+      let done = false;
+      WXS_MODULE.touchstart({ currentTarget: el, target: e.target, touches: [{ clientX: e.clientX, clientY: e.clientY }] }, wxsOwnerInstance);
+      const move = (ev) => {
+        if (done) return;
+        WXS_MODULE.touchmove({ currentTarget: el, target: ev.target, touches: [{ clientX: ev.clientX, clientY: ev.clientY }] }, wxsOwnerInstance);
+        if (Math.abs(ev.clientX - e.clientX) > 8) ev.preventDefault();
+      };
+      const up = () => {
+        if (done) return;
+        done = true;
+        document.removeEventListener('mousemove', move, true);
+        document.removeEventListener('mouseup', up, true);
+        WXS_MODULE.touchend({ currentTarget: el }, wxsOwnerInstance);
+      };
+      document.addEventListener('mousemove', move, true);
+      document.addEventListener('mouseup', up, true);
+    });
+  }
+  if (node.tag !== 'input' && node.tag !== 'img') renderChildren(el, node.children, scope);
+  parent.appendChild(el);
+}
+
+function invokePage(method, event, rerender) {
+  if (!currentInstance || typeof currentInstance[method] !== 'function') return;
+  currentInstance[method](event);
+  renderScreen(false);
+}
+
+
+function applySwipeDom() {
+  document.querySelectorAll('.note-row').forEach((row) => {
+    const id = row.getAttribute('data-id');
+    const card = row.querySelector('.note-card');
+    const off = (currentInstance.data.swipeOffsets || {})[id] || 0;
+    if (card) card.style.transform = 'translateX(' + off + 'px)';
+    row.classList.toggle('is-swiping', currentInstance.data.swipingId === id);
+  });
+}
+function playWAAPIAnimations(prevFilterIndex, prevDoneMap) {
+  if (prevFilterIndex !== undefined && prevFilterIndex !== currentInstance.data.filterIndex) {
+    const thumb = document.querySelector('.filter-thumb');
+    if (thumb && thumb.animate) thumb.animate([
+      { transform: 'translateX(' + (prevFilterIndex * 100) + '%)' },
+      { transform: 'translateX(' + (currentInstance.data.filterIndex * 100) + '%)' }
+    ], { duration: 300, easing: 'cubic-bezier(0.2,0.8,0.2,1)' });
+  }
+  if (currentInstance.data.leavingId) {
+    const leaving = document.querySelector('.note-row.is-leaving');
+    if (leaving && leaving.animate) leaving.animate([
+      { maxHeight: '480px', opacity: 1, marginBottom: '7px', transform: 'scale(1)' },
+      { maxHeight: '0px', opacity: 0, marginBottom: '0px', transform: 'scale(0.97)' }
+    ], { duration: 360, easing: 'cubic-bezier(0.32,0.72,0,1)', fill: 'forwards' });
+  }
+  (currentInstance.data.notes || []).forEach((n) => {
+    if (n.done && prevDoneMap && prevDoneMap[n.id] === false) {
+      const row = document.querySelector('.note-row[data-id="' + n.id + '"]');
+      if (!row) return;
+      const icon = row.querySelector('.check-box image');
+      if (icon && icon.animate) icon.animate([
+        { transform: 'scale(0.2)', opacity: 0 },
+        { transform: 'scale(1.2)', opacity: 1, offset: 0.7 },
+        { transform: 'scale(1)', opacity: 1 }
+      ], { duration: 320, easing: 'ease-out' });
+      const title = row.querySelector('.note-title');
+      if (title && title.animate) title.animate([
+        { backgroundSize: '0% 1px' }, { backgroundSize: '100% 1px' }
+      ], { duration: 320, easing: 'ease' });
+    }
+  });
+}
+
+
+const WXS_MODULE = (function () {
+  const mod = { exports: {} };
+  (new Function('module', 'exports', "var currentOpenId = '';\nvar currentOpenCard = null;\nvar currentOpenRed = null;\nvar currentOpenMaxW = 75;\nvar gesture = null;\n\nfunction safeKey(id) {\n  var s = String(id);\n  var allowed = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-';\n  var out = '';\n  for (var i = 0; i < s.length; i++) {\n    var ch = s.charAt(i);\n    out += allowed.indexOf(ch) >= 0 ? ch : '-';\n  }\n  return out;\n}\n\nfunction findCard(ownerInstance, id) {\n  return ownerInstance.selectComponent('.swipe-card-' + safeKey(id));\n}\n\nfunction findRed(ownerInstance, id) {\n  return ownerInstance.selectComponent('.swipe-del-' + safeKey(id));\n}\n\nfunction getMaxWidth(card) {\n  if (!card) return 75;\n  var data = card.getDataset();\n  var w = parseFloat(data.maxw);\n  return w > 20 ? w : 75;\n}\n\n// 卡片右边缘相对行右边缘的位置为 x；删除层始终保持左边缘精确贴着卡片右边缘，绝不垫在卡片下方\nfunction computeRedLayout(x, maxW) {\n  var w = Math.max(maxW, -x);\n  var t = x + w;\n  return { w: w, t: t };\n}\n\nfunction applyPair(card, red, x, animate, maxW) {\n  var baseRadius = (maxW || 75) * 0.16;\n  var progress = x < 0 ? Math.min(1, -x / (baseRadius * 1.7)) : 0;\n  var rightRadius = Math.max(0, baseRadius * (1 - progress));\n  var dur = animate ? '340ms' : '0ms';\n  var ease = animate ? 'cubic-bezier(0.22, 1, 0.36, 1)' : 'ease';\n  var cardTransition = animate\n    ? 'transform ' + dur + ' ' + ease + ', border-top-right-radius 280ms ease, border-bottom-right-radius 280ms ease'\n    : 'none';\n  var redTransition = animate\n    ? 'transform ' + dur + ' ' + ease + ', width ' + dur + ' ' + ease\n    : 'none';\n\n  if (card) {\n    card.setStyle('transform: translate3d(' + x.toFixed(2) + 'px, 0, 0); border-top-right-radius: ' + rightRadius.toFixed(2) + 'px; border-bottom-right-radius: ' + rightRadius.toFixed(2) + 'px; transition: ' + cardTransition + ';');\n  }\n  if (red) {\n    var layout = computeRedLayout(x, maxW || 75);\n    red.setStyle('transform: translate3d(' + layout.t.toFixed(2) + 'px, 0, 0); width: ' + layout.w.toFixed(2) + 'px; transition: ' + redTransition + ';');\n  }\n}\n\nfunction rubberBandOffset(pos, maxW) {\n  if (pos > 0) return Math.min(20, pos * 0.22);\n  if (pos < -maxW) {\n    var over = -maxW - pos;\n    return Math.max(-maxW - 44, -maxW - over * 0.32);\n  }\n  return pos;\n}\n\nfunction resolveSnapOpen(pos, velocity, maxW) {\n  var projected = pos + velocity * 160;\n  return projected < -maxW * 0.38;\n}\n\nfunction clearCurrentOpen(animate) {\n  if (currentOpenCard || currentOpenRed) {\n    applyPair(currentOpenCard, currentOpenRed, 0, animate, currentOpenMaxW);\n  }\n  currentOpenId = '';\n  currentOpenCard = null;\n  currentOpenRed = null;\n}\n\nfunction isIgnoredTarget(target) {\n  if (!target) return false;\n  var data = target.dataset;\n  if (!data && typeof target.getDataset === 'function') data = target.getDataset();\n  return Boolean(data && data.gestureIgnore);\n}\n\nfunction touchstart(event, ownerInstance) {\n  if (isIgnoredTarget(event.target)) return;\n  var touches = event.touches;\n  if (!touches || !touches.length) return;\n  var id = event.currentTarget.dataset.id;\n  var card = findCard(ownerInstance, id);\n  var red = findRed(ownerInstance, id);\n  if (!card) return;\n\n  if (currentOpenId && currentOpenId !== id) {\n    clearCurrentOpen(true);\n  }\n\n  var t = touches[0];\n  var now = Date.now();\n  var maxW = getMaxWidth(card);\n  var isOpenRow = currentOpenId === id;\n  var baseX = isOpenRow ? -maxW : 0;\n  gesture = {\n    id: id,\n    card: card,\n    red: red,\n    maxW: maxW,\n    startX: t.clientX,\n    startY: t.clientY,\n    baseX: baseX,\n    posX: baseX,\n    lastX: t.clientX,\n    lastT: now,\n    vel: 0,\n    horizontal: false\n  };\n}\n\nfunction touchmove(event, ownerInstance) {\n  var g = gesture;\n  if (!g || !event.touches || !event.touches.length) return;\n  var t = event.touches[0];\n  var dx = t.clientX - g.startX;\n  var dy = t.clientY - g.startY;\n\n  if (!g.horizontal) {\n    if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) return;\n    if (Math.abs(dx) < 7 || Math.abs(dx) <= Math.abs(dy)) return;\n    g.horizontal = true;\n  }\n\n  var now = Date.now();\n  var dt = now - g.lastT;\n  if (dt > 0 && dt < 120) {\n    var instVel = (t.clientX - g.lastX) / dt;\n    g.vel = g.vel * 0.45 + instVel * 0.55;\n  }\n  g.lastX = t.clientX;\n  g.lastT = now;\n\n  var targetX = g.baseX + dx;\n  if (g.baseX < 0 && targetX > 0) {\n    targetX = targetX * 0.18;\n  }\n  g.posX = rubberBandOffset(targetX, g.maxW);\n  applyPair(g.card, g.red, g.posX, false, g.maxW);\n}\n\nfunction touchend(event, ownerInstance) {\n  var g = gesture;\n  gesture = null;\n  if (!g || !g.horizontal) return;\n\n  var velocity = Date.now() - g.lastT > 100 ? 0 : g.vel;\n  var shouldOpen = resolveSnapOpen(g.posX, velocity, g.maxW);\n\n  if (shouldOpen) {\n    currentOpenId = g.id;\n    currentOpenCard = g.card;\n    currentOpenRed = g.red;\n    currentOpenMaxW = g.maxW;\n    applyPair(g.card, g.red, -g.maxW, true, g.maxW);\n  } else {\n    currentOpenId = '';\n    currentOpenCard = null;\n    currentOpenRed = null;\n    applyPair(g.card, g.red, 0, true, g.maxW);\n  }\n\n  ownerInstance.callMethod('onSwipeRowState', {\n    id: g.id,\n    open: shouldOpen,\n    moved: true\n  });\n}\n\nfunction openChanged(newValue, oldValue, ownerInstance) {\n  if (newValue === currentOpenId) return;\n\n  clearCurrentOpen(true);\n\n  if (newValue) {\n    var card = findCard(ownerInstance, newValue);\n    var red = findRed(ownerInstance, newValue);\n    if (card) {\n      var maxW = getMaxWidth(card);\n      currentOpenId = newValue;\n      currentOpenCard = card;\n      currentOpenRed = red;\n      currentOpenMaxW = maxW;\n      applyPair(card, red, -maxW, true, maxW);\n    }\n  }\n}\n\nmodule.exports = {\n  touchstart: touchstart,\n  touchmove: touchmove,\n  touchend: touchend,\n  openChanged: openChanged,\n  computeRedLayout: computeRedLayout,\n  rubberBandOffset: rubberBandOffset,\n  resolveSnapOpen: resolveSnapOpen\n};\n"))(mod, mod.exports);
+  return mod.exports;
+})();
+const wxsOwnerInstance = {
+  selectComponent(sel) {
+    const el = screenEl.querySelector(sel);
+    if (!el) return null;
+    return {
+      getDataset() {
+        return {
+          maxw: Number(el.getAttribute('data-maxw')) || 75,
+          open: el.getAttribute('data-open') === 'true'
+        };
+      },
+      setStyle(s) { el.setAttribute('style', s); }
+    };
+  },
+  callMethod(name, args) {
+    if (currentInstance && typeof currentInstance[name] === 'function') currentInstance[name](args);
+  }
+};
+
+function createInstance(route, options) {
+  let captured = null;
+  window.Page = (c) => { captured = c; };
+  const cacheKey = route;
+  // Reload module so module-level closures are fresh and clean.
+  const fn = new Function('require', 'module', 'exports', MODULE_SOURCES[route]);
+  const mod = { exports: {} };
+  const baseDir = route.slice(0, route.lastIndexOf('/'));
+  fn((req) => loadModule(req.startsWith('.') ? normalizeModulePath(baseDir + '/' + req) : req), mod, mod.exports);
+  delete window.Page;
+  const inst = Object.assign({}, captured);
+  inst.data = JSON.parse(JSON.stringify(captured.data));
+  inst.setData = function (patch) {
+    const prevFilterIndex = this.data.filterIndex;
+    const prevOpenRowId = this.data.openRowId;
+    const prevDoneMap = {};
+    (this.data.notes || []).forEach((n) => { prevDoneMap[n.id] = n.done; });
+    Object.keys(patch).forEach((key) => {
+      const parts = key.split('.');
+      let target = this.data;
+      for (let i = 0; i < parts.length - 1; i++) {
+        if (!target[parts[i]] || typeof target[parts[i]] !== 'object') target[parts[i]] = {};
+        target = target[parts[i]];
+      }
+      target[parts[parts.length - 1]] = patch[key];
+    });
+    const onlyOpenChange = Object.keys(patch).length === 1 && Object.prototype.hasOwnProperty.call(patch, 'openRowId');
+    if (onlyOpenChange) {
+      screenEl.querySelectorAll('.note-card[data-id]').forEach((c) => {
+        c.setAttribute('data-open', c.getAttribute('data-id') === this.data.openRowId ? 'true' : 'false');
+      });
+      WXS_MODULE.openChanged(this.data.openRowId, prevOpenRowId, wxsOwnerInstance);
+      return;
+    }
+    if (prevOpenRowId) WXS_MODULE.openChanged('', prevOpenRowId, wxsOwnerInstance);
+    renderScreen(true);
+    if (this.data.openRowId) {
+      screenEl.querySelectorAll('.note-card[data-id]').forEach((c) => {
+        c.setAttribute('data-open', c.getAttribute('data-id') === this.data.openRowId ? 'true' : 'false');
+      });
+      WXS_MODULE.openChanged(this.data.openRowId, '', wxsOwnerInstance);
+    }
+    playWAAPIAnimations(prevFilterIndex, prevDoneMap);
+  };
+  currentInstance = inst;
+  navTitle = PAGE_TITLES[route] || '有记可循';
+  if (inst.onLoad) inst.onLoad(options || {});
+  if (inst.onShow) inst.onShow();
+  return inst;
+}
+
+function renderScreen() {
+  if (!currentInstance) return;
+  screenEl.innerHTML = '';
+  renderChildren(screenEl, TEMPLATES[currentRoute].children, currentInstance.data);
+  document.getElementById('nav-title').textContent = navTitle;
+  document.getElementById('back-btn').style.display = TABS.some((t) => t.route === currentRoute) ? 'none' : 'flex';
+  renderTabbar();
+}
+
+function renderTabbar() {
+  const tabbar = document.getElementById('tabbar');
+  tabbar.style.display = TABS.some((t) => t.route === currentRoute) ? 'flex' : 'none';
+  tabbar.innerHTML = '';
+  TABS.forEach((t) => {
+    const active = t.route === currentRoute;
+    const item = document.createElement('div');
+    item.className = 'tab-item' + (active ? ' active' : '');
+    item.innerHTML = '<img src="' + (active ? t.activeIcon : t.icon) + '"><span>' + t.label + '</span>';
+    item.onclick = () => { wxMock.switchTab({ url: '/' + t.route }); };
+    tabbar.appendChild(item);
+  });
+}
+
+function mountRoute(route, options, lifecycle) {
+  currentRoute = route;
+  if (route === 'pages/edit/edit' && options && options.id === '__checkup__') {
+    const store = loadModule('utils/store').getStore();
+    const found = store.getNotes().find((n) => n.title === '年度体检');
+    options = found ? { id: found.id } : { type: 'event' };
+  }
+  createInstance(route, options || {});
+  renderScreen();
+}
+
+document.getElementById('back-btn').onclick = () => wxMock.navigateBack();
+
+if (CAPTURE) {
+  const map = { index: 'pages/index/index', schedule: 'pages/schedule/schedule', edit: 'pages/edit/edit', settings: 'pages/settings/settings' };
+  const key = params.get('page') || 'index';
+  const route = map[key] || map.index;
+  currentRoute = route; routeStack = [route];
+  mountRoute(route, route === 'pages/edit/edit' ? { id: '__checkup__' } : {}, 'onLoad');
+  if (params.get('scroll')) document.getElementById('content').scrollTop = Number(params.get('scroll'));
+  if (params.get('auto') === 'swipe') {
+    const target = currentInstance.data.notes[1] || currentInstance.data.notes[0];
+    if (target) {
+      const half = params.get('pos') === 'half';
+      const maxW = currentInstance.deleteWidthPx || 75;
+      const x = half ? -maxW * 0.48 : -maxW;
+      currentInstance.setData({ openRowId: half ? '' : target.id });
+      const baseR = maxW * 0.16;
+      const rr = Math.max(0, baseR * (1 - Math.min(1, -x / (baseR * 1.7))));
+      const card = screenEl.querySelector('.swipe-card-' + target.id);
+      if (card) card.setAttribute('style', 'transform: translate3d(' + x.toFixed(2) + 'px, 0, 0); border-top-right-radius: ' + rr.toFixed(2) + 'px; border-bottom-right-radius: ' + rr.toFixed(2) + 'px; transition: none;');
+      const red = screenEl.querySelector('.swipe-del-' + target.id);
+      const w = Math.max(maxW, -x);
+      const t = x + w;
+      if (red) red.setAttribute('style', 'transform: translate3d(' + t.toFixed(2) + 'px, 0, 0); width: ' + w.toFixed(2) + 'px; transition: none;');
+    }
+  }
+  if (params.get('auto') === 'calendar') {
+    const page = currentInstance;
+    page.startCommuteSync({ currentTarget: { dataset: { slot: 'morning' } } });
+    renderScreen();
+    page.addCurrentCalendarItem();
+  }
+} else {
+  window.resetPreview = () => { seedDemo(); clearOverlay(); mountRoute('pages/index/index', {}, 'onLoad'); };
+  mountRoute('pages/index/index', {}, 'onLoad');
+}
+</script>
+</body>
+</html>

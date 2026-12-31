@@ -1,0 +1,151 @@
+<wxs module="swipe" src="./swipe.wxs"></wxs>
+<view class="container index-page">
+  <view class="hero-head">
+    <view class="date-eyebrow">{{headerDate}}</view>
+    <view class="brand-row">
+      <view class="brand-title">有记可循</view>
+      <view class="local-badge">
+        <image src="/assets/icons/shield.svg" mode="aspectFit" />
+        <text>仅存本机</text>
+      </view>
+    </view>
+    <view class="hero-sub">{{greetingText}} · 所有内容不出手机</view>
+  </view>
+
+  <view class="quick-card">
+    <textarea
+      class="quick-textarea"
+      value="{{quickText}}"
+      bindinput="onQuickInput"
+      placeholder="此刻想记下什么？"
+      placeholder-class="placeholder"
+      auto-height
+      maxlength="500"
+    />
+    <view class="quick-footer">
+      <view class="quick-types">
+        <view class="quick-type {{quickType === 'note' ? 'active' : ''}}" data-type="note" bindtap="setQuickType">随手记</view>
+        <view class="quick-type {{quickType === 'todo' ? 'active' : ''}}" data-type="todo" bindtap="setQuickType">待办</view>
+      </view>
+      <view class="quick-actions">
+        <view class="quick-remind" bindtap="openReminderFromQuick" hover-class="icon-press" aria-label="添加带提醒的事项">
+          <image src="/assets/icons/clock.svg" mode="aspectFit" />
+        </view>
+        <view class="submit-quick pill-btn btn-primary" bindtap="submitQuick" hover-class="pill-btn-active">记下</view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{nextReminder}}" class="next-strip" bindtap="goSchedule" hover-class="press-dim">
+    <view class="next-bell">
+      <image src="/assets/icons/bell.svg" mode="aspectFit" />
+    </view>
+    <view class="next-line">
+      <text class="next-time">{{nextReminder.timeLabel}}</text>
+      <text class="next-sep">·</text>
+      <text class="next-name">{{nextReminder.displayTitle}}</text>
+    </view>
+    <image class="icon-sm next-arrow" src="/assets/icons/chevron.svg" mode="aspectFit" />
+  </view>
+
+  <view class="search-bar">
+    <image class="search-icon" src="/assets/icons/search.svg" mode="aspectFit" />
+    <input class="search-input" value="{{searchText}}" bindinput="onSearchInput" placeholder="搜索小事、关键词或标签" placeholder-class="placeholder" />
+    <image wx:if="{{searchText}}" class="search-clear" src="/assets/icons/close.svg" mode="aspectFit" bindtap="clearSearch" />
+  </view>
+
+  <view class="filter-chips">
+    <view
+      wx:for="{{filters}}"
+      wx:key="key"
+      class="filter-chip {{activeFilter === item.key ? 'active' : ''}}"
+      data-key="{{item.key}}"
+      bindtap="switchFilter"
+    >{{item.label}}</view>
+  </view>
+
+  <view class="list-meta-row">
+    <text class="list-meta">{{activeFilter === 'todo' && todoSummary ? todoSummary : '共 ' + notes.length + ' 条记录'}}</text>
+    <text class="list-hint">左滑可删除</text>
+  </view>
+
+  <view wx:if="{{!notes.length}}" class="empty-box anim-fade-in">
+    <view class="empty-illustration">
+      <image src="/assets/icons/leaf.svg" mode="aspectFit" />
+    </view>
+    <view class="empty-title">{{totalCount ? '没有找到匹配的小事' : '这里还很安静'}}</view>
+    <view class="empty-desc">{{totalCount ? '换个关键词或筛选条件试试' : '写下第一条小事吧，内容只留在你的手机里'}}</view>
+  </view>
+
+  <view class="notes-list {{listSwitching ? 'list-switch-anim' : ''}}" swipeopen="{{openRowId}}" change:swipeopen="{{swipe.openChanged}}">
+    <view
+      wx:for="{{notes}}"
+      wx:key="id"
+      class="note-row {{leavingId === item.id ? 'is-leaving' : ''}} {{enteringId === item.id ? 'is-entering' : ''}}"
+      data-id="{{item.id}}"
+    >
+      <view
+        class="swipe-delete swipe-del-{{item.safeId}}"
+        data-id="{{item.id}}"
+        data-maxw="{{swipeWidthPx}}"
+        style="transform: translate3d({{swipeWidthPx}}px, 0, 0); width: {{swipeWidthPx}}px;"
+        catchtap="tapDeleteRow"
+        aria-label="左滑删除"
+      >
+        <image src="/assets/icons/trash-white.svg" mode="aspectFit" />
+        <text>删除</text>
+      </view>
+
+      <view
+        class="note-card swipe-card-{{item.safeId}} tone-{{item.tone}} {{item.done ? 'is-done' : ''}}"
+        data-id="{{item.id}}"
+        data-maxw="{{swipeWidthPx}}"
+        data-open="{{openRowId === item.id}}"
+        bindtouchstart="{{swipe.touchstart}}"
+        bindtouchmove="{{swipe.touchmove}}"
+        bindtouchend="{{swipe.touchend}}"
+        bindtouchcancel="{{swipe.touchend}}"
+        bindtap="openEditor"
+        hover-class="{{openRowId ? '' : 'card-hover'}}"
+      >
+        <view class="note-head">
+          <view class="tag-inline">
+            <view class="tag-dot" style="background-color: {{item.tagColor}};"></view>
+            <text class="tag-name">{{item.tag}}</text>
+            <image wx:if="{{item.pinned}}" class="pin-icon" src="/assets/icons/pin-active.svg" mode="aspectFit" />
+          </view>
+          <view class="head-right">
+            <text class="date-text">{{item.shortDate}}</text>
+            <view class="more-btn" catchtap="onMore" data-id="{{item.id}}" data-gesture-ignore="1" aria-label="更多操作">
+              <image src="/assets/icons/more.svg" data-gesture-ignore="1" mode="aspectFit" />
+            </view>
+          </view>
+        </view>
+
+        <view class="note-main">
+          <view wx:if="{{item.type === 'todo'}}" class="check-box {{item.done ? 'checked' : ''}}" catchtap="onToggleTodo" data-id="{{item.id}}" data-gesture-ignore="1">
+            <image wx:if="{{item.done}}" src="/assets/icons/check.svg" data-gesture-ignore="1" mode="aspectFit" />
+          </view>
+          <view class="note-text">
+            <view class="note-title {{item.plainNote ? 'plain-note-text' : ''}}">
+              <text class="strike-text">{{item.displayTitle}}</text>
+            </view>
+            <view wx:if="{{item.bodyText}}" class="note-body">{{item.bodyText}}</view>
+          </view>
+        </view>
+
+        <view wx:if="{{item.remindAt}}" class="note-foot {{item.type === 'todo' ? 'todo-indent' : ''}}">
+          <view class="remind-pill {{item.overdue ? 'overdue' : ''}}">
+            <image src="/assets/icons/clock.svg" mode="aspectFit" />
+            <text>{{item.timeLabel}} · {{item.advanceText}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="fab" bindtap="openCreate" hover-class="fab-hover" aria-label="新建记录">
+    <image src="/assets/icons/plus.svg" mode="aspectFit" />
+  </view>
+  <view class="tab-spacer"></view>
+</view>

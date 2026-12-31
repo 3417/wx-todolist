@@ -1,0 +1,211 @@
+var currentOpenId = '';
+var currentOpenCard = null;
+var currentOpenRed = null;
+var currentOpenMaxW = 75;
+var gesture = null;
+
+function safeKey(id) {
+  var s = String(id);
+  var allowed = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-';
+  var out = '';
+  for (var i = 0; i < s.length; i++) {
+    var ch = s.charAt(i);
+    out += allowed.indexOf(ch) >= 0 ? ch : '-';
+  }
+  return out;
+}
+
+function findCard(ownerInstance, id) {
+  return ownerInstance.selectComponent('.swipe-card-' + safeKey(id));
+}
+
+function findRed(ownerInstance, id) {
+  return ownerInstance.selectComponent('.swipe-del-' + safeKey(id));
+}
+
+function getMaxWidth(card) {
+  if (!card) return 75;
+  var data = card.getDataset();
+  var w = parseFloat(data.maxw);
+  return w > 20 ? w : 75;
+}
+
+// 卡片右边缘相对行右边缘的位置为 x；删除层始终保持左边缘精确贴着卡片右边缘，绝不垫在卡片下方
+function computeRedLayout(x, maxW) {
+  var w = Math.max(maxW, -x);
+  var t = x + w;
+  return { w: w, t: t };
+}
+
+function applyPair(card, red, x, animate, maxW) {
+  var baseRadius = (maxW || 75) * 0.16;
+  var progress = x < 0 ? Math.min(1, -x / (baseRadius * 1.7)) : 0;
+  var rightRadius = Math.max(0, baseRadius * (1 - progress));
+  var dur = animate ? '340ms' : '0ms';
+  var ease = animate ? 'cubic-bezier(0.22, 1, 0.36, 1)' : 'ease';
+  var cardTransition = animate
+    ? 'transform ' + dur + ' ' + ease + ', border-top-right-radius 280ms ease, border-bottom-right-radius 280ms ease'
+    : 'none';
+  var redTransition = animate
+    ? 'transform ' + dur + ' ' + ease + ', width ' + dur + ' ' + ease
+    : 'none';
+
+  if (card) {
+    card.setStyle('transform: translate3d(' + x.toFixed(2) + 'px, 0, 0); border-top-right-radius: ' + rightRadius.toFixed(2) + 'px; border-bottom-right-radius: ' + rightRadius.toFixed(2) + 'px; transition: ' + cardTransition + ';');
+  }
+  if (red) {
+    var layout = computeRedLayout(x, maxW || 75);
+    red.setStyle('transform: translate3d(' + layout.t.toFixed(2) + 'px, 0, 0); width: ' + layout.w.toFixed(2) + 'px; transition: ' + redTransition + ';');
+  }
+}
+
+function rubberBandOffset(pos, maxW) {
+  if (pos > 0) return Math.min(20, pos * 0.22);
+  if (pos < -maxW) {
+    var over = -maxW - pos;
+    return Math.max(-maxW - 44, -maxW - over * 0.32);
+  }
+  return pos;
+}
+
+function resolveSnapOpen(pos, velocity, maxW) {
+  var projected = pos + velocity * 160;
+  return projected < -maxW * 0.38;
+}
+
+function clearCurrentOpen(animate) {
+  if (currentOpenCard || currentOpenRed) {
+    applyPair(currentOpenCard, currentOpenRed, 0, animate, currentOpenMaxW);
+  }
+  currentOpenId = '';
+  currentOpenCard = null;
+  currentOpenRed = null;
+}
+
+function isIgnoredTarget(target) {
+  if (!target) return false;
+  var data = target.dataset;
+  if (!data && typeof target.getDataset === 'function') data = target.getDataset();
+  return Boolean(data && data.gestureIgnore);
+}
+
+function touchstart(event, ownerInstance) {
+  if (isIgnoredTarget(event.target)) return;
+  var touches = event.touches;
+  if (!touches || !touches.length) return;
+  var id = event.currentTarget.dataset.id;
+  var card = findCard(ownerInstance, id);
+  var red = findRed(ownerInstance, id);
+  if (!card) return;
+
+  if (currentOpenId && currentOpenId !== id) {
+    clearCurrentOpen(true);
+  }
+
+  var t = touches[0];
+  var now = Date.now();
+  var maxW = getMaxWidth(card);
+  var isOpenRow = currentOpenId === id;
+  var baseX = isOpenRow ? -maxW : 0;
+  gesture = {
+    id: id,
+    card: card,
+    red: red,
+    maxW: maxW,
+    startX: t.clientX,
+    startY: t.clientY,
+    baseX: baseX,
+    posX: baseX,
+    lastX: t.clientX,
+    lastT: now,
+    vel: 0,
+    horizontal: false
+  };
+}
+
+function touchmove(event, ownerInstance) {
+  var g = gesture;
+  if (!g || !event.touches || !event.touches.length) return;
+  var t = event.touches[0];
+  var dx = t.clientX - g.startX;
+  var dy = t.clientY - g.startY;
+
+  if (!g.horizontal) {
+    if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) return;
+    if (Math.abs(dx) < 7 || Math.abs(dx) <= Math.abs(dy)) return;
+    g.horizontal = true;
+  }
+
+  var now = Date.now();
+  var dt = now - g.lastT;
+  if (dt > 0 && dt < 120) {
+    var instVel = (t.clientX - g.lastX) / dt;
+    g.vel = g.vel * 0.45 + instVel * 0.55;
+  }
+  g.lastX = t.clientX;
+  g.lastT = now;
+
+  var targetX = g.baseX + dx;
+  if (g.baseX < 0 && targetX > 0) {
+    targetX = targetX * 0.18;
+  }
+  g.posX = rubberBandOffset(targetX, g.maxW);
+  applyPair(g.card, g.red, g.posX, false, g.maxW);
+}
+
+function touchend(event, ownerInstance) {
+  var g = gesture;
+  gesture = null;
+  if (!g || !g.horizontal) return;
+
+  var velocity = Date.now() - g.lastT > 100 ? 0 : g.vel;
+  var shouldOpen = resolveSnapOpen(g.posX, velocity, g.maxW);
+
+  if (shouldOpen) {
+    currentOpenId = g.id;
+    currentOpenCard = g.card;
+    currentOpenRed = g.red;
+    currentOpenMaxW = g.maxW;
+    applyPair(g.card, g.red, -g.maxW, true, g.maxW);
+  } else {
+    currentOpenId = '';
+    currentOpenCard = null;
+    currentOpenRed = null;
+    applyPair(g.card, g.red, 0, true, g.maxW);
+  }
+
+  ownerInstance.callMethod('onSwipeRowState', {
+    id: g.id,
+    open: shouldOpen,
+    moved: true
+  });
+}
+
+function openChanged(newValue, oldValue, ownerInstance) {
+  if (newValue === currentOpenId) return;
+
+  clearCurrentOpen(true);
+
+  if (newValue) {
+    var card = findCard(ownerInstance, newValue);
+    var red = findRed(ownerInstance, newValue);
+    if (card) {
+      var maxW = getMaxWidth(card);
+      currentOpenId = newValue;
+      currentOpenCard = card;
+      currentOpenRed = red;
+      currentOpenMaxW = maxW;
+      applyPair(card, red, -maxW, true, maxW);
+    }
+  }
+}
+
+module.exports = {
+  touchstart: touchstart,
+  touchmove: touchmove,
+  touchend: touchend,
+  openChanged: openChanged,
+  computeRedLayout: computeRedLayout,
+  rubberBandOffset: rubberBandOffset,
+  resolveSnapOpen: resolveSnapOpen
+};
